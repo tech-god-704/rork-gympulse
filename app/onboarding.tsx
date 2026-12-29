@@ -60,9 +60,16 @@ const PILLARS: { Icon: LucideIcon; title: string; body: string }[] = [
   { Icon: TrendingUp, title: "Watch your strength climb", body: "Records, streaks and volume, charted for you." },
 ];
 
-/** The split we point people at for a given weekly frequency. */
-function recommendedSplit(days: number): WorkoutSplitId {
-  if (days <= 3) return "start_strong";
+/** The split we point people at for their goal, experience and weekly frequency. */
+function recommendedSplit(days: number, goal: FitnessGoal | null, level: ExperienceLevel | null): WorkoutSplitId {
+  const beginner = level === "beginner" || level === null;
+  if (goal === "lose_weight") return days <= 3 ? "lean_athletic" : "build_muscle";
+  if (goal === "get_stronger") {
+    if (days <= 3) return beginner ? "start_strong" : "strength_foundation";
+    if (days === 4) return beginner ? "build_muscle" : "phul";
+    return "powerbuilding";
+  }
+  if (days <= 3) return goal === "stay_active" && !beginner ? "lean_athletic" : "start_strong";
   if (days === 4) return "build_muscle";
   if (days === 5) return "bro_split";
   return "ppl_program";
@@ -107,7 +114,7 @@ export default function OnboardingScreen() {
     [fadeAnim, slideAnim],
   );
 
-  const rec = WORKOUT_SPLITS.find((s) => s.id === recommendedSplit(trainingDays));
+  const rec = WORKOUT_SPLITS.find((s) => s.id === recommendedSplit(trainingDays, goal, level));
   const recSchedule = useMemo(() => (rec ? planSchedule(rec.routines.length, rec.daysPerWeek) : []), [rec]);
 
   const handleBack = useCallback(() => {

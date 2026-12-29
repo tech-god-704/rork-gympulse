@@ -96,6 +96,8 @@ export const BUILT_IN_EXERCISES: Exercise[] = [
   makeExercise("Seated Calf Raises", "legs"),
   makeExercise("Smith Machine Squats", "legs"),
   makeExercise("Good Mornings", "legs"),
+  makeExercise("Cable Glute Kickbacks", "legs"),
+  makeExercise("Kettlebell Swings", "legs"),
 
   // ─── CORE ─────────────────────────────────────────────────
   makeExercise("Plank", "core"),
@@ -155,13 +157,20 @@ export type WorkoutSplitId =
   | "full_body"
   | "strength_foundation"
   | "arnold_split"
-  | "powerbuilding";
+  | "powerbuilding"
+  | "glute_builder"
+  | "phul"
+  | "lean_athletic"
+  | "dumbbell_only"
+  | "core_crusher";
 
 export interface WorkoutSplit {
   id: WorkoutSplitId;
   name: string;
   shortDescription: string;
   daysPerWeek: number;
+  /** GymPulse's own programs, shown first in the splits browser. */
+  featured?: boolean;
   routines: RoutineTemplate[];
 }
 
@@ -683,10 +692,240 @@ const CHEST_ARMS_ROUTINES: RoutineTemplate[] = [
   },
 ];
 
+// ===================================================================
+//  GLUTE BUILDER  –  4 days, lower-body / glute focus
+// ===================================================================
+const GLUTE_BUILDER_ROUTINES: RoutineTemplate[] = [
+  {
+    name: "Glutes & Hamstrings",
+    emoji: "🍑",
+    exercises: [
+      { name: "Hip Thrusts", muscleGroup: "legs", sets: 4, reps: 8, weight: 135 },
+      { name: "Romanian Deadlift", muscleGroup: "legs", sets: 3, reps: 10, weight: 95 },
+      { name: "Bulgarian Split Squats", muscleGroup: "legs", sets: 3, reps: 10, weight: 20 },
+      { name: "Cable Glute Kickbacks", muscleGroup: "legs", sets: 3, reps: 15, weight: 20 },
+      { name: "Leg Curls", muscleGroup: "legs", sets: 3, reps: 12, weight: 50 },
+      { name: "Glute Bridges", muscleGroup: "legs", sets: 2, reps: 20, weight: 0 },
+    ],
+  },
+  {
+    name: "Upper Body Sculpt",
+    emoji: "✨",
+    exercises: [
+      { name: "Dumbbell Bench Press", muscleGroup: "chest", sets: 3, reps: 10, weight: 30 },
+      { name: "Lat Pulldown", muscleGroup: "back", sets: 3, reps: 10, weight: 70 },
+      { name: "Arnold Press", muscleGroup: "shoulders", sets: 3, reps: 10, weight: 20 },
+      { name: "Chest-Supported Row", muscleGroup: "back", sets: 3, reps: 12, weight: 25 },
+      { name: "Cable Lateral Raises", muscleGroup: "shoulders", sets: 3, reps: 15, weight: 10 },
+      { name: "Cable Curls", muscleGroup: "arms", sets: 2, reps: 12, weight: 30 },
+      { name: "Tricep Pushdowns", muscleGroup: "arms", sets: 2, reps: 12, weight: 30 },
+    ],
+  },
+  {
+    name: "Glutes & Quads",
+    emoji: "🍑",
+    exercises: [
+      { name: "Goblet Squats", muscleGroup: "legs", sets: 4, reps: 10, weight: 40 },
+      { name: "Hip Thrusts", muscleGroup: "legs", sets: 3, reps: 12, weight: 115 },
+      { name: "Step-Ups", muscleGroup: "legs", sets: 3, reps: 10, weight: 20 },
+      { name: "Walking Lunges", muscleGroup: "legs", sets: 3, reps: 12, weight: 20 },
+      { name: "Leg Extensions", muscleGroup: "legs", sets: 2, reps: 15, weight: 50 },
+      { name: "Good Mornings", muscleGroup: "legs", sets: 2, reps: 12, weight: 45 },
+    ],
+  },
+  {
+    name: "Core & Conditioning",
+    emoji: "⚡",
+    exercises: [
+      { name: "Kettlebell Swings", muscleGroup: "legs", sets: 4, reps: 15, weight: 35 },
+      { name: "Dead Bug", muscleGroup: "core", sets: 3, reps: 10, weight: 0 },
+      { name: "Pallof Press", muscleGroup: "core", sets: 3, reps: 12, weight: 20 },
+      { name: "Russian Twists", muscleGroup: "core", sets: 3, reps: 20, weight: 10 },
+      { name: "Side Plank", muscleGroup: "core", sets: 2, reps: 30, weight: 0 },
+      { name: "Mountain Climbers", muscleGroup: "core", sets: 3, reps: 30, weight: 0 },
+    ],
+  },
+];
+
+// ===================================================================
+//  PHUL  –  Power Hypertrophy Upper Lower, 4 days
+// ===================================================================
+const PHUL_ROUTINES: RoutineTemplate[] = [
+  {
+    name: "Power Upper",
+    emoji: "🏋️",
+    exercises: [
+      { name: "Bench Press", muscleGroup: "chest", sets: 4, reps: 5, weight: 165 },
+      { name: "Barbell Rows", muscleGroup: "back", sets: 4, reps: 5, weight: 145 },
+      { name: "Overhead Press", muscleGroup: "shoulders", sets: 3, reps: 6, weight: 95 },
+      { name: "Pull-Ups", muscleGroup: "back", sets: 3, reps: 6, weight: 0 },
+      { name: "Close-Grip Bench Press", muscleGroup: "arms", sets: 3, reps: 8, weight: 125 },
+      { name: "Barbell Curls", muscleGroup: "arms", sets: 3, reps: 8, weight: 65 },
+    ],
+  },
+  {
+    name: "Power Lower",
+    emoji: "🦵",
+    exercises: [
+      { name: "Barbell Squats", muscleGroup: "legs", sets: 4, reps: 5, weight: 205 },
+      { name: "Deadlift", muscleGroup: "back", sets: 3, reps: 5, weight: 245 },
+      { name: "Leg Press", muscleGroup: "legs", sets: 3, reps: 10, weight: 270 },
+      { name: "Leg Curls", muscleGroup: "legs", sets: 3, reps: 8, weight: 70 },
+      { name: "Calf Raises", muscleGroup: "legs", sets: 4, reps: 10, weight: 135 },
+    ],
+  },
+  {
+    name: "Hypertrophy Upper",
+    emoji: "💪",
+    exercises: [
+      { name: "Incline Bench Press", muscleGroup: "chest", sets: 4, reps: 10, weight: 115 },
+      { name: "Pec Deck", muscleGroup: "chest", sets: 3, reps: 12, weight: 90 },
+      { name: "Seated Cable Row", muscleGroup: "back", sets: 4, reps: 10, weight: 110 },
+      { name: "T-Bar Row", muscleGroup: "back", sets: 3, reps: 10, weight: 70 },
+      { name: "Arnold Press", muscleGroup: "shoulders", sets: 3, reps: 10, weight: 30 },
+      { name: "Incline Dumbbell Curls", muscleGroup: "arms", sets: 3, reps: 12, weight: 20 },
+      { name: "Tricep Dips", muscleGroup: "arms", sets: 3, reps: 10, weight: 0 },
+    ],
+  },
+  {
+    name: "Hypertrophy Lower",
+    emoji: "🔥",
+    exercises: [
+      { name: "Front Squats", muscleGroup: "legs", sets: 4, reps: 8, weight: 135 },
+      { name: "Hack Squat", muscleGroup: "legs", sets: 3, reps: 10, weight: 180 },
+      { name: "Romanian Deadlift", muscleGroup: "legs", sets: 3, reps: 10, weight: 155 },
+      { name: "Bulgarian Split Squats", muscleGroup: "legs", sets: 3, reps: 10, weight: 30 },
+      { name: "Leg Extensions", muscleGroup: "legs", sets: 3, reps: 15, weight: 70 },
+      { name: "Seated Calf Raises", muscleGroup: "legs", sets: 4, reps: 15, weight: 70 },
+    ],
+  },
+];
+
+// ===================================================================
+//  LEAN & ATHLETIC  –  3 days, strength + conditioning finishers
+// ===================================================================
+const LEAN_ATHLETIC_ROUTINES: RoutineTemplate[] = [
+  {
+    name: "Athletic Lower",
+    emoji: "⚡",
+    exercises: [
+      { name: "Goblet Squats", muscleGroup: "legs", sets: 3, reps: 12, weight: 45 },
+      { name: "Romanian Deadlift", muscleGroup: "legs", sets: 3, reps: 10, weight: 115 },
+      { name: "Walking Lunges", muscleGroup: "legs", sets: 3, reps: 12, weight: 25 },
+      { name: "Box Jumps", muscleGroup: "cardio", sets: 4, reps: 6, weight: 0 },
+      { name: "Kettlebell Swings", muscleGroup: "legs", sets: 3, reps: 15, weight: 35 },
+      { name: "Mountain Climbers", muscleGroup: "core", sets: 3, reps: 30, weight: 0 },
+    ],
+  },
+  {
+    name: "Athletic Upper",
+    emoji: "⚡",
+    exercises: [
+      { name: "Dumbbell Bench Press", muscleGroup: "chest", sets: 3, reps: 10, weight: 40 },
+      { name: "Pull-Ups", muscleGroup: "back", sets: 3, reps: 8, weight: 0 },
+      { name: "Dumbbell Shoulder Press", muscleGroup: "shoulders", sets: 3, reps: 10, weight: 30 },
+      { name: "Dumbbell Rows", muscleGroup: "back", sets: 3, reps: 10, weight: 40 },
+      { name: "Diamond Push-Ups", muscleGroup: "arms", sets: 2, reps: 12, weight: 0 },
+      { name: "Battle Ropes", muscleGroup: "cardio", sets: 4, reps: 30, weight: 0 },
+    ],
+  },
+  {
+    name: "Full-Body Burn",
+    emoji: "🔥",
+    exercises: [
+      { name: "Deadlift", muscleGroup: "back", sets: 3, reps: 6, weight: 185 },
+      { name: "Step-Ups", muscleGroup: "legs", sets: 3, reps: 10, weight: 25 },
+      { name: "Push-Ups", muscleGroup: "chest", sets: 3, reps: 15, weight: 0 },
+      { name: "Burpees", muscleGroup: "cardio", sets: 3, reps: 10, weight: 0 },
+      { name: "Rowing Machine", muscleGroup: "cardio", sets: 4, reps: 60, weight: 0 },
+      { name: "Ab Wheel Rollout", muscleGroup: "core", sets: 3, reps: 10, weight: 0 },
+    ],
+  },
+];
+
+// ===================================================================
+//  DUMBBELL ONLY  –  3 days, home / hotel friendly
+// ===================================================================
+const DUMBBELL_ONLY_ROUTINES: RoutineTemplate[] = [
+  {
+    name: "DB Full Body A",
+    emoji: "🏠",
+    exercises: [
+      { name: "Goblet Squats", muscleGroup: "legs", sets: 4, reps: 10, weight: 45 },
+      { name: "Dumbbell Bench Press", muscleGroup: "chest", sets: 4, reps: 10, weight: 45 },
+      { name: "Dumbbell Rows", muscleGroup: "back", sets: 3, reps: 10, weight: 45 },
+      { name: "Dumbbell Shoulder Press", muscleGroup: "shoulders", sets: 3, reps: 10, weight: 30 },
+      { name: "Hammer Curls", muscleGroup: "arms", sets: 2, reps: 12, weight: 25 },
+      { name: "Dead Bug", muscleGroup: "core", sets: 3, reps: 10, weight: 0 },
+    ],
+  },
+  {
+    name: "DB Full Body B",
+    emoji: "🏠",
+    exercises: [
+      { name: "Bulgarian Split Squats", muscleGroup: "legs", sets: 3, reps: 10, weight: 30 },
+      { name: "Romanian Deadlift", muscleGroup: "legs", sets: 3, reps: 10, weight: 50 },
+      { name: "Incline Dumbbell Press", muscleGroup: "chest", sets: 3, reps: 10, weight: 40 },
+      { name: "Chest-Supported Row", muscleGroup: "back", sets: 3, reps: 12, weight: 35 },
+      { name: "Lateral Raises", muscleGroup: "shoulders", sets: 3, reps: 15, weight: 15 },
+      { name: "Russian Twists", muscleGroup: "core", sets: 3, reps: 20, weight: 15 },
+    ],
+  },
+  {
+    name: "DB Full Body C",
+    emoji: "🏠",
+    exercises: [
+      { name: "Step-Ups", muscleGroup: "legs", sets: 3, reps: 10, weight: 30 },
+      { name: "Walking Lunges", muscleGroup: "legs", sets: 3, reps: 12, weight: 30 },
+      { name: "Arnold Press", muscleGroup: "shoulders", sets: 3, reps: 10, weight: 30 },
+      { name: "Dumbbell Rows", muscleGroup: "back", sets: 3, reps: 12, weight: 45 },
+      { name: "Incline Dumbbell Curls", muscleGroup: "arms", sets: 2, reps: 12, weight: 20 },
+      { name: "Diamond Push-Ups", muscleGroup: "arms", sets: 2, reps: 12, weight: 0 },
+    ],
+  },
+];
+
+// ===================================================================
+//  CORE CRUSHER  –  3 short core sessions (add to any plan)
+// ===================================================================
+const CORE_CRUSHER_ROUTINES: RoutineTemplate[] = [
+  {
+    name: "Core: Stability",
+    emoji: "🧱",
+    exercises: [
+      { name: "Dead Bug", muscleGroup: "core", sets: 3, reps: 10, weight: 0 },
+      { name: "Pallof Press", muscleGroup: "core", sets: 3, reps: 12, weight: 20 },
+      { name: "Side Plank", muscleGroup: "core", sets: 3, reps: 30, weight: 0 },
+      { name: "Plank", muscleGroup: "core", sets: 3, reps: 45, weight: 0 },
+    ],
+  },
+  {
+    name: "Core: Strength",
+    emoji: "🧱",
+    exercises: [
+      { name: "Hanging Leg Raises", muscleGroup: "core", sets: 3, reps: 10, weight: 0 },
+      { name: "Ab Wheel Rollout", muscleGroup: "core", sets: 3, reps: 8, weight: 0 },
+      { name: "Cable Crunches", muscleGroup: "core", sets: 3, reps: 15, weight: 50 },
+      { name: "Russian Twists", muscleGroup: "core", sets: 3, reps: 20, weight: 15 },
+    ],
+  },
+  {
+    name: "Core: Burn",
+    emoji: "🔥",
+    exercises: [
+      { name: "Mountain Climbers", muscleGroup: "core", sets: 4, reps: 30, weight: 0 },
+      { name: "Russian Twists", muscleGroup: "core", sets: 3, reps: 20, weight: 10 },
+      { name: "Dead Bug", muscleGroup: "core", sets: 3, reps: 12, weight: 0 },
+      { name: "Burpees", muscleGroup: "cardio", sets: 3, reps: 8, weight: 0 },
+    ],
+  },
+];
+
 // ── All splits in one exportable collection ───────────────────────
 export const WORKOUT_SPLITS: WorkoutSplit[] = [
   {
     id: "start_strong",
+    featured: true,
     name: "Start Strong",
     shortDescription: "3 days per week — beginner full-body program, 35–45 min",
     daysPerWeek: 3,
@@ -694,6 +933,7 @@ export const WORKOUT_SPLITS: WorkoutSplit[] = [
   },
   {
     id: "build_muscle",
+    featured: true,
     name: "Build Muscle",
     shortDescription: "4 days per week — upper/lower hypertrophy, 45–60 min",
     daysPerWeek: 4,
@@ -701,6 +941,7 @@ export const WORKOUT_SPLITS: WorkoutSplit[] = [
   },
   {
     id: "ppl_program",
+    featured: true,
     name: "Push Pull Legs",
     shortDescription: "6 days per week — intermediate/advanced hypertrophy, 50–70 min",
     daysPerWeek: 6,
@@ -708,10 +949,51 @@ export const WORKOUT_SPLITS: WorkoutSplit[] = [
   },
   {
     id: "chest_arms",
+    featured: true,
     name: "Chest & Arms Accelerator",
     shortDescription: "4 days per week — upper-body specialization, 40–55 min",
     daysPerWeek: 4,
     routines: CHEST_ARMS_ROUTINES,
+  },
+  {
+    id: "glute_builder",
+    featured: true,
+    name: "Glute Builder",
+    shortDescription: "4 days per week — glute & leg focus with upper-body tone, 45–55 min",
+    daysPerWeek: 4,
+    routines: GLUTE_BUILDER_ROUTINES,
+  },
+  {
+    id: "lean_athletic",
+    featured: true,
+    name: "Lean & Athletic",
+    shortDescription: "3 days per week — strength plus conditioning finishers to get lean, 45 min",
+    daysPerWeek: 3,
+    routines: LEAN_ATHLETIC_ROUTINES,
+  },
+  {
+    id: "phul",
+    featured: true,
+    name: "PHUL Power & Size",
+    shortDescription: "4 days per week — heavy power days plus pump days, 60–75 min",
+    daysPerWeek: 4,
+    routines: PHUL_ROUTINES,
+  },
+  {
+    id: "dumbbell_only",
+    featured: true,
+    name: "Dumbbell Only",
+    shortDescription: "3 days per week — full body with just dumbbells, home or hotel, 40 min",
+    daysPerWeek: 3,
+    routines: DUMBBELL_ONLY_ROUTINES,
+  },
+  {
+    id: "core_crusher",
+    featured: true,
+    name: "Core Crusher",
+    shortDescription: "3 days per week — 15-minute core sessions to add to any plan",
+    daysPerWeek: 3,
+    routines: CORE_CRUSHER_ROUTINES,
   },
   {
     id: "ppl",

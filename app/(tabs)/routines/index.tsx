@@ -31,9 +31,6 @@ const WEEK: { day: WeekDay; letter: string }[] = [
   { day: "sunday", letter: "S" },
 ];
 
-/** The first four splits are GymPulse's own programs; the rest are the classics. */
-const FEATURED_COUNT = 4;
-
 const stripDays = (desc: string) => {
   const rest = desc.replace(/^\d+ days per week\s*[—-]\s*/i, "");
   return rest.charAt(0).toUpperCase() + rest.slice(1);
@@ -104,8 +101,9 @@ export default function RoutinesScreen() {
     [selectedSplit, takenDays],
   );
 
-  const featured = WORKOUT_SPLITS.slice(0, FEATURED_COUNT);
-  const classic = WORKOUT_SPLITS.slice(FEATURED_COUNT);
+  // GymPulse's own programs come first; the rest are the classics.
+  const featured = WORKOUT_SPLITS.filter((s) => s.featured);
+  const classic = WORKOUT_SPLITS.filter((s) => !s.featured);
 
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
