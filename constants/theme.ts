@@ -46,6 +46,14 @@ export const Layout = {
   hairline: Platform.OS === "ios" ? 0.5 : 1,
 } as const;
 
+/**
+ * Full height of the bottom tab bar. Shared so anything floating above it can't
+ * drift out of step. Phones without a home indicator report no inset, so they
+ * get a little padding of their own.
+ */
+export const tabBarInset = (insetBottom: number) => Math.max(insetBottom, 10);
+export const tabBarHeight = (insetBottom: number) => 72 + tabBarInset(insetBottom);
+
 // ─── Motion ─────────────────────────────────────────────────
 export const Motion = {
   instant: 120,

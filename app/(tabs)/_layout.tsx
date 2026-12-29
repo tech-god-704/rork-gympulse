@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "@/providers/ThemeProvider";
 import ActiveWorkoutBar from "@/components/ActiveWorkoutBar";
 import { fontFamilyFor } from "@/constants/typography";
+import { tabBarHeight, tabBarInset } from "@/constants/theme";
 
 /** v4 tab icon: the active tab sits on a soft primary pill. */
 function TabIcon({ Icon, color, focused, tint }: { Icon: LucideIcon; color: string; focused: boolean; tint: string }) {
@@ -24,8 +25,6 @@ const tabStyles = StyleSheet.create({
 export default function TabLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  // Phones without a home indicator report no inset, which clipped the labels.
-  const bottom = Math.max(insets.bottom, 10);
 
   return (
     <View style={{ flex: 1 }}>
@@ -41,8 +40,8 @@ export default function TabLayout() {
             paddingTop: 10,
             // Was a hardcoded 80px, which floated above the home indicator on
             // newer iPhones and left a dead band on gesture-nav Android.
-            paddingBottom: bottom,
-            height: 68 + bottom,
+            paddingBottom: tabBarInset(insets.bottom),
+            height: tabBarHeight(insets.bottom),
           },
           tabBarLabelStyle: {
             fontSize: 11,
