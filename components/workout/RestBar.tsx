@@ -9,6 +9,7 @@ import { Audio } from "expo-av";
 import { useTheme } from "@/providers/ThemeProvider";
 import { RestTimerAlert } from "@/types";
 import { gradient, glow } from "@/constants/theme";
+import { Brand } from "@/constants/brand";
 import { getBeepUri } from "@/utils/restAlert";
 import { formatClock } from "@/utils/helpers";
 
@@ -123,11 +124,11 @@ export default function RestBar({ startKey, duration, alertType, onDone, bottomO
       style={[
         styles.wrap,
         { bottom: bottomOffset, opacity: enter, transform: [{ translateY: enter.interpolate({ inputRange: [0, 1], outputRange: [90, 0] }) }] },
-        glow("#2563EB", colors, 0.35),
+        glow(Brand.ink, colors, 0.3),
       ]}
       pointerEvents="box-none"
     >
-      <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.bar}>
+      <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bar, colors.scheme === "dark" && styles.barEdge]}>
         <View style={styles.ring}>
           <Svg width={RING} height={RING} style={{ transform: [{ rotate: "-90deg" }] }}>
             <Circle cx={RING / 2} cy={RING / 2} r={r} stroke="rgba(255,255,255,0.25)" strokeWidth={STROKE} fill="none" />
@@ -135,7 +136,7 @@ export default function RestBar({ startKey, duration, alertType, onDone, bottomO
               cx={RING / 2}
               cy={RING / 2}
               r={r}
-              stroke="#fff"
+              stroke={Brand.volt}
               strokeWidth={STROKE}
               fill="none"
               strokeDasharray={`${c} ${c}`}
@@ -145,7 +146,7 @@ export default function RestBar({ startKey, duration, alertType, onDone, bottomO
           </Svg>
         </View>
         <View style={styles.text}>
-          <Text style={styles.label}>{left === 0 ? "Rest complete" : "Rest"}</Text>
+          <Text style={styles.label}>{left === 0 ? "Lock back in" : "Rest"}</Text>
           <Text style={styles.time}>{formatClock(left)}</Text>
         </View>
         <PressableScale onPress={addTime} style={styles.ghost} accessibilityRole="button" accessibilityLabel="Add 15 seconds">
@@ -162,12 +163,14 @@ export default function RestBar({ startKey, duration, alertType, onDone, bottomO
 const styles = StyleSheet.create({
   wrap: { position: "absolute", left: 14, right: 14, borderRadius: 24 },
   bar: { borderRadius: 24, padding: 12, paddingLeft: 14, flexDirection: "row", alignItems: "center", gap: 12 },
+  /** Shadows don't show on black, so the floating bar gets a visible edge instead. */
+  barEdge: { borderWidth: 1, borderColor: "rgba(214,255,63,0.35)" },
   ring: { width: RING, height: RING },
   text: { flex: 1 },
   label: { fontSize: 12, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: "rgba(255,255,255,0.8)" },
   time: { fontSize: 28, fontWeight: "800", letterSpacing: -1, color: "#fff", fontVariant: ["tabular-nums"] },
   ghost: { height: 44, minWidth: 54, borderRadius: 14, backgroundColor: "rgba(255,255,255,0.16)", alignItems: "center", justifyContent: "center" },
   ghostText: { fontSize: 15, fontWeight: "800", color: "#fff" },
-  solid: { height: 44, paddingHorizontal: 18, borderRadius: 14, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
-  solidText: { fontSize: 15, fontWeight: "800", color: "#1D4ED8" },
+  solid: { height: 44, paddingHorizontal: 18, borderRadius: 14, backgroundColor: Brand.volt, alignItems: "center", justifyContent: "center" },
+  solidText: { fontSize: 15, fontWeight: "800", color: Brand.ink },
 });

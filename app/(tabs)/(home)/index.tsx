@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { View, StyleSheet, ScrollView, RefreshControl, Pressable } from "react-native";
-import { Play, Dumbbell, Check, Layers, ChevronRight, X, Trophy } from "lucide-react-native";
+import { Play, Check, Layers, ChevronRight, X, Trophy } from "lucide-react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { Text } from "@/components/ui/Text";
@@ -23,6 +23,8 @@ import PressableScale from "@/components/ui/PressableScale";
 import FadeIn from "@/components/ui/FadeIn";
 import Meter from "@/components/ui/Meter";
 import HeroBackdrop from "@/components/ui/HeroBackdrop";
+import { BrandMark } from "@/components/ui/Wordmark";
+import { Brand } from "@/constants/brand";
 import { useDialog } from "@/components/ui/Dialog";
 import { useExerciseLibrary } from "@/hooks/useExerciseVideos";
 import {
@@ -590,9 +592,9 @@ export default function TodayScreen() {
           <FadeIn delay={60}>
             {routines.length === 0 || !heroRoutine ? (
               <View style={styles.emptyCard}>
-                <HeroBackdrop tone="ink" pulse radius={30} />
+                <HeroBackdrop tone="ink" mark radius={30} />
                 <View style={styles.emptyIcon}>
-                  <Dumbbell size={26} color="#fff" />
+                  <BrandMark size={34} color={Brand.volt} hole="#22272F" />
                 </View>
                 <Text style={styles.emptyTitle}>Set up your first workout</Text>
                 <Text style={styles.emptyBody}>Add a proven split in one tap, or build a routine exercise by exercise.</Text>
@@ -602,7 +604,7 @@ export default function TodayScreen() {
                   onPress={() => router.push({ pathname: "/(tabs)/routines", params: { open: "splits" } })}
                   accessibilityRole="button"
                 >
-                  <Layers size={17} color="#0F1F66" />
+                  <Layers size={17} color={Brand.ink} />
                   <Text style={styles.emptyPrimaryText}>Browse workout splits</Text>
                 </PressableScale>
                 <PressableScale
@@ -620,7 +622,7 @@ export default function TodayScreen() {
                     <Check size={22} color="#fff" strokeWidth={3.2} />
                   </View>
                   <View style={styles.flex}>
-                    <Text style={styles.doneEyebrow}>Done for today</Text>
+                    <Text style={styles.doneEyebrow}>Locked in for today</Text>
                     <Text style={styles.doneName} numberOfLines={1}>{lastWorkout.routineName}</Text>
                   </View>
                 </View>
@@ -778,7 +780,7 @@ const createStyles = (colors: ColorScheme) =>
     date: { fontSize: 12, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: colors.textTertiary },
     greeting: { fontSize: 30, fontWeight: "800", letterSpacing: -1.1, lineHeight: 36, color: colors.text, marginTop: 2 },
     avatar: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
-    avatarText: { fontSize: 18, fontWeight: "800", color: "#fff" },
+    avatarText: { fontSize: 18, fontWeight: "800", color: colors.onPrimary },
     // ── Sections ──
     section: { gap: 12 },
     sectionHead: { flexDirection: "row", alignItems: "flex-end", gap: 12 },
@@ -807,8 +809,8 @@ const createStyles = (colors: ColorScheme) =>
     emptyIcon: { width: 54, height: 54, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center", marginBottom: 6 },
     emptyTitle: { fontSize: 28, fontWeight: "800", letterSpacing: -1, lineHeight: 33, color: "#fff" },
     emptyBody: { fontSize: 15, fontWeight: "500", lineHeight: 22, color: "rgba(255,255,255,0.78)" },
-    emptyPrimary: { alignSelf: "stretch", height: 56, borderRadius: 18, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10 },
-    emptyPrimaryText: { fontSize: 16, fontWeight: "800", color: "#0F1F66" },
+    emptyPrimary: { alignSelf: "stretch", height: 56, borderRadius: 18, backgroundColor: Brand.volt, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, marginTop: 10 },
+    emptyPrimaryText: { fontSize: 16, fontWeight: "800", color: Brand.ink },
     emptySecondary: { alignSelf: "stretch", height: 50, borderRadius: 18, backgroundColor: "rgba(255,255,255,0.12)", alignItems: "center", justifyContent: "center" },
     emptySecondaryText: { fontSize: 15, fontWeight: "700", color: "#fff" },
     // ── Done ──
@@ -840,7 +842,7 @@ const createStyles = (colors: ColorScheme) =>
     wRoutine: { fontSize: 12, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: colors.textTertiary },
     wClock: { fontSize: 30, fontWeight: "800", letterSpacing: -1, lineHeight: 34, color: colors.text, ...numeric },
     wFinish: { height: 44, paddingHorizontal: 20, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-    wFinishText: { fontSize: 15, fontWeight: "800", color: "#fff" },
+    wFinishText: { fontSize: 15, fontWeight: "800", color: colors.onPrimary },
     wProgressRow: { flexDirection: "row", alignItems: "center", gap: 12 },
     wSegments: { flex: 1, flexDirection: "row", gap: 4 },
     wSets: { fontSize: 13, fontWeight: "800", color: colors.text, ...numeric },

@@ -24,6 +24,8 @@ const tabStyles = StyleSheet.create({
 export default function TabLayout() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // Phones without a home indicator report no inset, which clipped the labels.
+  const bottom = Math.max(insets.bottom, 10);
 
   return (
     <View style={{ flex: 1 }}>
@@ -39,11 +41,12 @@ export default function TabLayout() {
             paddingTop: 10,
             // Was a hardcoded 80px, which floated above the home indicator on
             // newer iPhones and left a dead band on gesture-nav Android.
-            paddingBottom: insets.bottom,
-            height: 68 + insets.bottom,
+            paddingBottom: bottom,
+            height: 68 + bottom,
           },
           tabBarLabelStyle: {
             fontSize: 11,
+            lineHeight: 15,
             fontFamily: fontFamilyFor("700"),
             fontWeight: fontFamilyFor("700") ? ("normal" as const) : ("700" as const),
             marginTop: 3,

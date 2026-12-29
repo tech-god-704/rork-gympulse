@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { Text } from "@/components/ui/Text";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
 
 export default function NotFoundScreen() {
   const { colors } = useTheme();
@@ -11,11 +12,11 @@ export default function NotFoundScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Oops!" }} />
+      <Stack.Screen options={{ title: "Not found" }} />
       <View style={styles.container}>
         <Text style={styles.title}>This screen doesn&apos;t exist.</Text>
         <Text style={styles.subtitle}>
-          The link you followed doesn&apos;t point anywhere in GymPulse.
+          The link you followed doesn&apos;t point anywhere in {Brand.name}.
         </Text>
 
         <Link href="/" style={styles.link} accessibilityRole="link">
@@ -56,6 +57,6 @@ const createStyles = (colors: ColorScheme) => StyleSheet.create({
   linkText: {
     fontSize: 15,
     fontWeight: "700" as const,
-    color: colors.primary,
+    color: colors.primaryText,
   },
 });

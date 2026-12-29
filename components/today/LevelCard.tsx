@@ -7,7 +7,7 @@ import PressableScale from "@/components/ui/PressableScale";
 import Meter from "@/components/ui/Meter";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
-import { card } from "@/constants/theme";
+import { card, gradient } from "@/constants/theme";
 import { getLevelDefinition, getXPProgress, LEVEL_DEFINITIONS } from "@/utils/gamification";
 
 interface Props {
@@ -34,7 +34,7 @@ export default function LevelCard({ totalXP, level, onPress }: Props) {
       accessibilityLabel={`Level ${level}, ${title}. ${totalXP} XP.`}
     >
       <View style={styles.row}>
-        <LinearGradient colors={["#4F46E5", "#8B5CF6"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
+        <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
           <Text style={styles.badgeLabel}>LVL</Text>
           <Text style={styles.badgeText}>{level}</Text>
         </LinearGradient>
@@ -57,8 +57,8 @@ const createStyles = (colors: ColorScheme) =>
     card: { ...card(colors), padding: 18, gap: 14 },
     row: { flexDirection: "row", alignItems: "center", gap: 12 },
     badge: { width: 46, height: 46, borderRadius: 15, alignItems: "center", justifyContent: "center" },
-    badgeLabel: { fontSize: 8, fontWeight: "800", letterSpacing: 1, color: "rgba(255,255,255,0.75)", marginBottom: -2 },
-    badgeText: { fontSize: 18, fontWeight: "800", color: "#fff", fontVariant: ["tabular-nums"] },
+    badgeLabel: { fontSize: 8, fontWeight: "800", letterSpacing: 1, color: colors.onPrimary, marginBottom: -2 },
+    badgeText: { fontSize: 18, fontWeight: "800", color: colors.onPrimary, fontVariant: ["tabular-nums"] },
     info: { flex: 1, gap: 1 },
     title: { fontSize: 16, fontWeight: "800", letterSpacing: -0.3, color: colors.text },
     sub: { fontSize: 12, fontWeight: "600", color: colors.textTertiary },

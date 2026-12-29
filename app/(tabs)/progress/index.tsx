@@ -13,6 +13,8 @@ import HeroBackdrop from "@/components/ui/HeroBackdrop";
 import { useDialog } from "@/components/ui/Dialog";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
+import { formatReps } from "@/utils/exerciseKinds";
 import { card, dominantMuscleColor, gradient, muscleColor } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
 import {
@@ -292,7 +294,7 @@ export default function ProgressScreen() {
               <PressableScale onPress={() => router.push("/paywall")} scaleTo={0.98} style={styles.upsell} accessibilityRole="button" accessibilityLabel="Go deeper with Pro">
                 <HeroBackdrop tone="ink" radius={26} />
                 <View style={styles.upsellIcon}>
-                  <Sparkles size={22} color="#fff" />
+                  <Sparkles size={22} color={Brand.volt} />
                 </View>
                 <View style={styles.flex}>
                   <Text style={styles.upsellTitle}>Go deeper with Pro</Text>
@@ -348,7 +350,7 @@ export default function ProgressScreen() {
                           style={[
                             styles.calText,
                             c.date > today && { color: colors.textTertiary },
-                            done && { color: "#fff", fontWeight: "800" },
+                            done && { color: colors.onPrimary, fontWeight: "800" },
                             isToday && !done && { color: colors.primaryText, fontWeight: "800" },
                           ]}
                         >
@@ -489,7 +491,7 @@ export default function ProgressScreen() {
                           </View>
                         </View>
                         <View style={styles.prValues}>
-                          <Text style={styles.prValue}>{pr.weight > 0 ? `${w(pr.weight)} × ${pr.reps}` : `BW × ${pr.reps}`}</Text>
+                          <Text style={styles.prValue}>{pr.weight > 0 ? w(pr.weight) : "BW"} × {formatReps(pr.reps, pr.name)}</Text>
                           {pr.estimated1RM > 0 && <Text style={styles.prSub}>est. max {w(pr.estimated1RM)}</Text>}
                         </View>
                       </View>
@@ -595,7 +597,7 @@ export default function ProgressScreen() {
                         {ex.sets!.map((s, si) => (
                           <View key={si} style={styles.setChip}>
                             <Text style={styles.setChipText}>
-                              {formatWeight(s.weight, wu, { withUnit: false })} × {s.reps}
+                              {formatWeight(s.weight, wu, { withUnit: false })} × {formatReps(s.reps, ex.exerciseName)}
                             </Text>
                           </View>
                         ))}
@@ -603,7 +605,7 @@ export default function ProgressScreen() {
                     )}
                     {!ex.skipped && !ex.sets?.length && ex.bestSet.weight > 0 && (
                       <Text style={[styles.rowMeta, { paddingLeft: 15 }]}>
-                        Best: {formatWeight(ex.bestSet.weight, wu)} × {ex.bestSet.reps}
+                        Best: {formatWeight(ex.bestSet.weight, wu)} × {formatReps(ex.bestSet.reps, ex.exerciseName)}
                       </Text>
                     )}
                   </View>
@@ -651,8 +653,8 @@ const createStyles = (colors: ColorScheme) =>
     upsellIcon: { width: 46, height: 46, borderRadius: 15, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
     upsellTitle: { fontSize: 16, fontWeight: "800", letterSpacing: -0.3, color: "#fff" },
     upsellBody: { fontSize: 13, fontWeight: "500", lineHeight: 18, color: "rgba(255,255,255,0.8)", marginTop: 2 },
-    upsellPill: { backgroundColor: "#fff", height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: "center" },
-    upsellPillText: { fontSize: 13, fontWeight: "800", color: "#1D4ED8" },
+    upsellPill: { backgroundColor: Brand.volt, height: 36, paddingHorizontal: 14, borderRadius: 18, justifyContent: "center" },
+    upsellPillText: { fontSize: 13, fontWeight: "800", color: Brand.ink },
     cardHeadRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     cardTitle: { fontSize: 19, fontWeight: "800", letterSpacing: -0.5, color: colors.text },
     cardSub: { fontSize: 13, fontWeight: "500", color: colors.textTertiary, marginTop: 2 },
@@ -707,7 +709,7 @@ const createStyles = (colors: ColorScheme) =>
     emptyTitle: { fontSize: 22, fontWeight: "800", letterSpacing: -0.6, color: colors.text },
     emptyBody: { fontSize: 14, fontWeight: "500", lineHeight: 20, color: colors.textTertiary, textAlign: "center", maxWidth: 270 },
     emptyBtn: { height: 50, paddingHorizontal: 22, marginTop: 10, borderRadius: 16, backgroundColor: colors.primaryFill, justifyContent: "center" },
-    emptyBtnText: { fontSize: 15, fontWeight: "800", color: "#fff" },
+    emptyBtnText: { fontSize: 15, fontWeight: "800", color: colors.onPrimary },
     detailStats: { flexDirection: "row", gap: 8 },
     detailStat: { flex: 1, backgroundColor: colors.fill, borderRadius: 16, paddingVertical: 12, alignItems: "center", gap: 1 },
     detailStatValue: { fontSize: 20, fontWeight: "800", letterSpacing: -0.5, color: colors.text, fontVariant: ["tabular-nums"] },

@@ -1,4 +1,7 @@
-# GymPulse
+# lockd.coach
+
+Formerly GymPulse. The repository, bundle ID, storage keys and backend host keep the
+old name on purpose: changing them would orphan installed apps and saved workouts.
 
 A gym workout tracker built with Expo and React Native. Plan routines, log
 every set as you lift, and watch streaks, personal records and volume build up
@@ -26,6 +29,7 @@ bun run test           # workout-math + design-system regression suites
 app/                 expo-router screens (tabs: Today, Routines, Progress, Profile)
 components/          feature components (ExerciseCard, RestTimer, …)
 components/ui/       design-system primitives (Card, Button, ListRow, …)
+constants/brand.ts   name, tagline, logo paths and the two brand colors
 constants/theme.ts   design tokens: spacing, radius, type, elevation, motion
 constants/colors.ts  light + dark palettes
 providers/           GymProvider (all state and persistence), ThemeProvider
@@ -70,7 +74,15 @@ last-performance, streaks, XP and achievements from what remains.
 `constants/theme.ts` holds the tokens; `components/ui/` holds the primitives.
 Screens compose from these rather than hand-rolling values.
 
-Two things that bite if you forget them:
+**Brand color.** Volt marks the one thing to act on, or the thing just locked in.
+`primaryFill` and the `cta` / `bar` gradients are ink in light mode and volt in dark,
+so label them with `colors.onPrimary`, never a hardcoded white. The `hero` and `ink`
+gradients are dark in both themes and take white text.
+
+**Icons** are rendered from the logo paths: `node scripts/render-brand-assets.js`.
+A new icon or app name only reaches phones with a new native build.
+
+Three things that bite if you forget them:
 
 - **`overflow: "hidden"` clips a view's own shadow on iOS** (it sets
   `masksToBounds`). A style that both rounds and clips loses its elevation, so
@@ -80,15 +92,20 @@ Two things that bite if you forget them:
   there comes from the `surfaceSunken` / `surfaceBase` / `surfaceRaised` ramp.
   `elevation()` and `surface()` already handle this; use them.
 
+- **Some exercises are timed.** Planks, climbers, ropes and the rower store seconds in
+  `reps`. Show them with `formatReps()` / `repsLabel()` from `utils/exerciseKinds.ts`.
+
 Numbers that change (timers, weights, set counts) should carry the `numeric`
 token for tabular figures so digits don't jitter.
 
 ## Tests
 
-`bun run test` runs two suites, both plain scripts rather than a framework:
+`bun run test` runs five suites, all plain scripts rather than a framework. The main ones:
 
 - `utils/workoutStats.test.ts` — the invariants above, plus unit conversion,
   streak derivation and rebuilding derived data after a deletion.
+- `utils/exerciseKinds.test.ts` — timed exercises, and that every built-in program is
+  written in the right unit.
 - `constants/theme.test.ts` — every colour token survives `tint()` across both
   palettes, no type role sits below the legibility floor, scales stay monotonic.
 

@@ -1,36 +1,35 @@
 # Global Rules — Apply to Every Exercise Video
 
-## Character continuity
+## Cast
 
-Use the same recurring male fitness instructor in every video whenever
-character/reference locking is available. Ideally use the approved Barbell
-Bench Press presenter as the character reference.
+The library should look like a real gym, not one man in every clip. Rotate the
+cast below and never give one presenter two neighbouring exercises in the same
+muscle group. Each presenter has one locked reference image; build every start
+frame from it so the face and build never drift.
 
-### Locked presenter
+| Presenter | Look | Clips so far |
+|---|---|---|
+| Sofia | Strong glutes and legs | hip thrust, Bulgarian split squat, cable glute kickback, Russian twist |
+| Maya | Lean, athletic | goblet squat, step-up, side plank, box jump, mountain climbers |
+| Priya | Toned, defined shoulders | glute bridge, dumbbell bench press, cable curl, dead bug |
+| Tama | Big, powerful | front squat, T-bar row |
+| Tariq | Muscular, broad chest | pec deck |
+| Jin | Tall, jacked | none yet |
+| Chloe | Fit, athletic | none yet |
 
-A naturally handsome athletic man approximately 28–35 years old with:
+Everyone is an adult, clearly muscular and attractive, and looks like someone
+whose program you would follow. An average build is a reason to redo the
+reference image. The original bench-press presenter stays in the first 38 clips.
 
-- Lean muscular athletic physique
-- Developed chest, shoulders, arms, back and legs
-- Strong but believable proportions
-- Approximately 10–15% body fat
-- Natural skin texture and pores
-- Short well-groomed hair
-- Calm focused facial expression
-- Professional fitness-instructor appearance
-
-He should look like an experienced natural lifter rather than a competitive bodybuilder.
-
-Avoid: cartoonishly huge muscles, extreme vascularity, artificially shredded
-physique, oily bodybuilding skin, steroid-caricature proportions, plastic
-AI-looking skin.
+Avoid: cartoonishly huge muscles, extreme vascularity, oily bodybuilding skin,
+plastic AI-looking skin.
 
 ### Locked wardrobe
 
-Essentially the same outfit in every video:
+Keep each presenter in the same outfit across their clips:
 
-- Fitted solid-color athletic performance T-shirt
-- Black or charcoal training shorts
+- Fitted solid-color training top or tank
+- Dark training shorts or leggings
 - Clean neutral athletic shoes
 
 No logos, writing, jewelry, watches, hats, headphones or gloves.
@@ -84,3 +83,13 @@ footage recorded specifically for a premium mobile workout application.
 Priority order: correct exercise technique → consistent anatomy → realistic
 equipment physics → clean mobile framing → character continuity → seamless
 looping → photorealism.
+
+## Lessons from the December 2026 batch
+
+- Seedance 2.5 image-to-video with the same picture as first and last frame gave
+  two full reps and a clean loop. Kling 3 Pro and H3 Max froze with that setup,
+  and Kling 4 only did partial reps.
+- 1080p costs about $9 per 8-second clip on fal and 720p about $4. Phones show
+  these at card size, so use 720p.
+- Image models can't draw a sumo stance; they return a conventional deadlift.
+- Watch every clip before calling it done. The December batch went live without that check.

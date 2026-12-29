@@ -8,8 +8,10 @@ import { Text } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
 import FadeIn from "@/components/ui/FadeIn";
 import HeroBackdrop from "@/components/ui/HeroBackdrop";
+import Wordmark from "@/components/ui/Wordmark";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
 import { card, glow, gradient } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
 import { SubscriptionPlan } from "@/types";
@@ -76,20 +78,18 @@ export default function PaywallScreen() {
         <View style={[styles.hero, { paddingTop: insets.top + 26 }]}>
           <HeroBackdrop tone="ink" />
           <View style={styles.titleRow}>
-            <Text style={styles.heroTitle}>
-              Gym<Text style={{ color: "#7FB2FF" }}>Pulse</Text>
-            </Text>
+            <Wordmark size={34} onInk />
             <View style={styles.proBadge}>
               <Text style={styles.proBadgeText}>PRO</Text>
             </View>
           </View>
-          <Text style={styles.heroSub}>Train smarter with every tool unlocked.</Text>
+          <Text style={styles.heroSub}>Unlock everything. Then lock in.</Text>
 
           <View style={styles.features}>
             {features.map(({ title, desc, Icon }, i) => (
               <FadeIn key={title} delay={80 + i * 60} style={styles.feature}>
                 <View style={styles.featureIcon}>
-                  <Icon size={19} color="#fff" strokeWidth={2.3} />
+                  <Icon size={19} color={Brand.volt} strokeWidth={2.3} />
                 </View>
                 <View style={styles.flex}>
                   <Text style={styles.featureTitle}>{title}</Text>
@@ -116,7 +116,7 @@ export default function PaywallScreen() {
                   accessibilityLabel={`${p.label}, ${p.price} ${p.per}. ${p.sub}`}
                 >
                   <View style={[styles.radio, on ? { borderColor: colors.primaryFill, backgroundColor: colors.primaryFill } : { borderColor: colors.fillStrong }]}>
-                    {on && <Check size={13} color="#fff" strokeWidth={3.4} />}
+                    {on && <Check size={13} color={colors.onPrimary} strokeWidth={3.4} />}
                   </View>
                   <View style={styles.flex}>
                     <Text style={styles.planName}>{p.label}</Text>
@@ -139,13 +139,13 @@ export default function PaywallScreen() {
           <PressableScale
             onPress={handleSubscribe}
             disabled={isProcessing}
-            style={[styles.ctaWrap, glow("#2563EB", colors, 0.32)]}
+            style={[styles.ctaWrap, glow(Brand.ink, colors, 0.24)]}
             accessibilityRole="button"
             accessibilityState={{ busy: isProcessing }}
             accessibilityLabel={lifetime ? `Buy Lifetime for ${plan.price}` : `Start free trial, then ${plan.price} ${plan.per}`}
             testID="paywall-cta"
           >
-            <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
+            <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
               <Text style={styles.ctaText}>{isProcessing ? "Processing…" : lifetime ? `Buy Lifetime · ${plan.price}` : "Start 7-day free trial"}</Text>
             </LinearGradient>
           </PressableScale>
@@ -187,9 +187,8 @@ const createStyles = (colors: ColorScheme) =>
       justifyContent: "center",
     },
     titleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
-    heroTitle: { fontSize: 38, fontWeight: "800", letterSpacing: -1.6, lineHeight: 44, color: "#fff" },
-    proBadge: { backgroundColor: "#fff", paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 },
-    proBadgeText: { fontSize: 14, fontWeight: "800", letterSpacing: 1.2, color: "#1D4ED8" },
+    proBadge: { backgroundColor: Brand.volt, paddingHorizontal: 9, paddingVertical: 4, borderRadius: 8 },
+    proBadgeText: { fontSize: 14, fontWeight: "800", letterSpacing: 1.2, color: Brand.ink },
     heroSub: { fontSize: 16, fontWeight: "600", color: "rgba(255,255,255,0.82)" },
     features: { gap: 14, marginTop: 20 },
     feature: { flexDirection: "row", alignItems: "center", gap: 13 },
@@ -209,7 +208,7 @@ const createStyles = (colors: ColorScheme) =>
       alignItems: "center",
       gap: 13,
     },
-    planOn: { borderColor: colors.primaryFill, backgroundColor: colors.scheme === "dark" ? "#152038" : "#EEF4FF" },
+    planOn: { borderColor: colors.primaryFill, backgroundColor: colors.selected },
     radio: { width: 24, height: 24, borderRadius: 12, borderWidth: 2, alignItems: "center", justifyContent: "center" },
     planName: { fontSize: 17, fontWeight: "800", letterSpacing: -0.3, color: colors.text },
     planSub: { fontSize: 12, fontWeight: "600", color: colors.textTertiary, marginTop: 2 },
@@ -217,10 +216,10 @@ const createStyles = (colors: ColorScheme) =>
     planPrice: { fontSize: 18, fontWeight: "800", letterSpacing: -0.4, color: colors.text, fontVariant: ["tabular-nums"] },
     planPer: { fontSize: 11, fontWeight: "700", color: colors.textTertiary },
     badge: { position: "absolute", top: -11, right: 16, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
-    badgeText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.7, textTransform: "uppercase", color: "#fff" },
+    badgeText: { fontSize: 10, fontWeight: "800", letterSpacing: 0.7, textTransform: "uppercase", color: colors.onPrimary },
     ctaWrap: { borderRadius: 20 },
     cta: { height: 60, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-    ctaText: { fontSize: 17, fontWeight: "800", color: "#fff" },
+    ctaText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
     note: { textAlign: "center", fontSize: 13, fontWeight: "500", color: colors.textTertiary },
     later: { height: 44, alignItems: "center", justifyContent: "center" },
     laterText: { fontSize: 15, fontWeight: "700", color: colors.textSecondary },

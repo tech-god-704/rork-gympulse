@@ -41,7 +41,7 @@ export const LEVEL_DEFINITIONS: LevelDefinition[] = [
   { level: 27, title: "Cosmic Destroyer", xpRequired: 183000, emoji: "\u{2604}\u{FE0F}" },
   { level: 28, title: "Omega Titan", xpRequired: 201500, emoji: "\u{1F300}" },
   { level: 29, title: "Transcendent", xpRequired: 221000, emoji: "\u{1F54A}\u{FE0F}" },
-  { level: 30, title: "GymPulse Legend", xpRequired: 242000, emoji: "\u{1F3C6}" },
+  { level: 30, title: "Locked In Legend", xpRequired: 242000, emoji: "\u{1F3C6}" },
 ];
 
 // ─── Achievement Definitions (22 achievements) ────────────

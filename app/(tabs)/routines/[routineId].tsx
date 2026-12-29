@@ -10,6 +10,8 @@ import PressableScale from "@/components/ui/PressableScale";
 import { useDialog } from "@/components/ui/Dialog";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
+import { formatReps, isTimedExercise, repsLabel } from "@/utils/exerciseKinds";
 import { useGym } from "@/providers/GymProvider";
 import {
   MuscleGroup,
@@ -25,7 +27,7 @@ import {
 } from "@/types";
 import { generateId } from "@/utils/helpers";
 import { formatWeight, toDisplayWeight, fromDisplayWeight, weightStep, trimNumber } from "@/utils/units";
-import { card, glow, gradient, muscleColor } from "@/constants/theme";
+import { card, glow, gradient, muscleColor, onColor } from "@/constants/theme";
 import { haptic } from "@/utils/haptics";
 import { useExerciseLibrary } from "@/hooks/useExerciseVideos";
 import { useStartWorkout } from "@/hooks/useStartWorkout";
@@ -53,6 +55,8 @@ const REST_ALERT_OPTIONS: { value: RestTimerAlert; label: string }[] = [
 const DELETE_WIDTH = 88;
 const DEFAULT_SETS = 3;
 const DEFAULT_REPS = 10;
+/** Starting length for timed holds. */
+const DEFAULT_SECONDS = 30;
 
 const formatRest = (s: number) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : `${s}s`);
 
@@ -65,7 +69,7 @@ function summarize(exercise: RoutineExercise, unit: WeightUnit): string {
     weights.length === 1
       ? formatWeight(weights[0], unit)
       : `${formatWeight(Math.min(...weights), unit, { withUnit: false, bodyweightLabel: false })}-${formatWeight(Math.max(...weights), unit)}`;
-  return `${configs.length} × ${r} · ${w}`;
+  return `${configs.length} × ${formatReps(r, exercise.exerciseName)} · ${w}`;
 }
 
 // ─── Swipeable exercise row ─────────────────────────────────
@@ -227,6 +231,7 @@ function EditExerciseSheet({
   const { findByName } = useExerciseLibrary();
   const [rows, setRows] = useState<SetRow[]>([]);
   const step = weightStep(weightUnit);
+  const repStep = exercise && isTimedExercise(exercise.exerciseName) ? 5 : 1;
 
   useEffect(() => {
     if (!exercise) return;
@@ -294,7 +299,7 @@ function EditExerciseSheet({
           <View style={styles.colHead}>
             <Text style={[styles.colLabel, { width: 38 }]}>Set</Text>
             <Text style={[styles.colLabel, styles.flexCenter]}>Weight ({weightUnit})</Text>
-            <Text style={[styles.colLabel, styles.flexCenter]}>Reps</Text>
+            <Text style={[styles.colLabel, styles.flexCenter]}>{repsLabel(exercise.exerciseName)}</Text>
             <View style={{ width: 36 }} />
           </View>
 
@@ -305,7 +310,7 @@ function EditExerciseSheet({
                 <View key={field} style={styles.stepper}>
                   <Pressable
                     style={styles.stepBtn}
-                    onPress={() => bump(i, field, field === "weight" ? -step : -1)}
+                    onPress={() => bump(i, field, field === "weight" ? -step : -repStep)}
                     accessibilityLabel={`Decrease ${field} for set ${i + 1}`}
                   >
                     <Text style={styles.stepText}>−</Text>
@@ -316,11 +321,11 @@ function EditExerciseSheet({
                     onChangeText={(v) => update(i, field, v.replace(/[^0-9.]/g, ""))}
                     keyboardType={field === "weight" ? "decimal-pad" : "number-pad"}
                     selectTextOnFocus
-                    accessibilityLabel={`${field === "weight" ? "Weight" : "Reps"} for set ${i + 1}`}
+                    accessibilityLabel={`${field === "weight" ? "Weight" : repsLabel(exercise.exerciseName)} for set ${i + 1}`}
                   />
                   <Pressable
                     style={styles.stepBtn}
-                    onPress={() => bump(i, field, field === "weight" ? step : 1)}
+                    onPress={() => bump(i, field, field === "weight" ? step : repStep)}
                     accessibilityLabel={`Increase ${field} for set ${i + 1}`}
                   >
                     <Text style={styles.stepText}>+</Text>
@@ -619,8 +624,8 @@ const createAddStyles = (colors: ColorScheme) =>
     customChips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
     customChip: { height: 34, paddingHorizontal: 11, borderRadius: 999, backgroundColor: colors.fill, flexDirection: "row", alignItems: "center", gap: 6 },
     customChipText: { fontSize: 12, fontWeight: "700", color: colors.textSecondary },
-    customBtn: { height: 46, borderRadius: 12, backgroundColor: colors.primary, alignItems: "center", justifyContent: "center" },
-    customBtnText: { fontSize: 15, fontWeight: "800", color: "#fff" },
+    customBtn: { height: 46, borderRadius: 12, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
+    customBtnText: { fontSize: 15, fontWeight: "800", color: colors.onPrimary },
     item: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 72, paddingVertical: 6 },
     itemBorder: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.separator },
     itemInfo: { flex: 1, minWidth: 0, gap: 3 },
@@ -666,16 +671,19 @@ export default function RoutineDetailScreen() {
   );
 
   const buildEntry = useCallback(
-    (exercise: Exercise): RoutineExercise => ({
-      id: generateId(),
-      exerciseId: exercise.id,
-      exerciseName: exercise.name,
-      muscleGroup: exercise.muscleGroup,
-      sets: DEFAULT_SETS,
-      reps: DEFAULT_REPS,
-      weight: 0,
-      setConfigs: Array.from({ length: DEFAULT_SETS }, () => ({ reps: DEFAULT_REPS, weight: 0 })),
-    }),
+    (exercise: Exercise): RoutineExercise => {
+      const reps = isTimedExercise(exercise.name) ? DEFAULT_SECONDS : DEFAULT_REPS;
+      return {
+        id: generateId(),
+        exerciseId: exercise.id,
+        exerciseName: exercise.name,
+        muscleGroup: exercise.muscleGroup,
+        sets: DEFAULT_SETS,
+        reps,
+        weight: 0,
+        setConfigs: Array.from({ length: DEFAULT_SETS }, () => ({ reps, weight: 0 })),
+      };
+    },
     [],
   );
 
@@ -839,7 +847,7 @@ export default function RoutineDetailScreen() {
                     accessibilityState={{ checked: on }}
                     accessibilityLabel={`Schedule on ${WEEKDAY_LABELS[day]}`}
                   >
-                    <Text style={[styles.dayText, { color: on ? "#fff" : colors.textSecondary }]}>{DAY_LETTER[day]}</Text>
+                    <Text style={[styles.dayText, { color: on ? onColor(accent) : colors.textSecondary }]}>{DAY_LETTER[day]}</Text>
                   </Pressable>
                 );
               })}
@@ -953,9 +961,9 @@ export default function RoutineDetailScreen() {
         </Pressable>
 
         {routine.exercises.length > 0 && (
-          <PressableScale onPress={() => startRoutine(routine)} style={[styles.startWrap, glow("#2563EB", colors, 0.3)]} accessibilityRole="button" testID="start-routine">
-            <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.start}>
-              <Play size={15} color="#fff" fill="#fff" />
+          <PressableScale onPress={() => startRoutine(routine)} style={[styles.startWrap, glow(Brand.ink, colors, 0.24)]} accessibilityRole="button" testID="start-routine">
+            <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.start}>
+              <Play size={15} color={colors.onPrimary} fill={colors.onPrimary} />
               <Text style={styles.startText}>Start this workout</Text>
             </LinearGradient>
           </PressableScale>
@@ -1006,7 +1014,7 @@ const createStyles = (colors: ColorScheme) =>
     switchThumb: { width: 25, height: 25, borderRadius: 13, backgroundColor: "#fff" },
     startWrap: { borderRadius: 20, marginTop: 4 },
     start: { height: 56, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9 },
-    startText: { fontSize: 16, fontWeight: "800", color: "#fff" },
+    startText: { fontSize: 16, fontWeight: "800", color: colors.onPrimary },
     listCard: { padding: 0, gap: 0, overflow: "hidden" },
     block: { gap: 10 },
     blockDivider: { paddingTop: 14, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.separator },

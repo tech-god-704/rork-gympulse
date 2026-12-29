@@ -6,10 +6,10 @@ const LightColors = {
   scheme: "light" as SchemeName,
 
   // Primary palette
-  primary: "#3B82F6",
-  primaryDark: "#1D4ED8",
-  primaryLight: "#93C5FD",
-  primaryUltraLight: "#DBEAFE",
+  primary: "#0B0D12",
+  primaryDark: "#000000",
+  primaryLight: "#C6CAD1",
+  primaryUltraLight: "#EEF1E6",
 
   // Extended palette
   indigo: "#6366F1",
@@ -20,14 +20,14 @@ const LightColors = {
   rose: "#F43F5E",
 
   // Background & surfaces
-  background: "#F3F4F7",
+  background: "#F3F4F1",
   cardBackground: "#FFFFFF",
   cardBorder: "rgba(15,23,42,0.08)",
   surface: "#E5E5EA",
 
   // Semantic surface ramp — sunken < base < raised. Depth in light mode comes
   // from shadow; in dark mode it comes from these getting progressively lighter.
-  surfaceSunken: "#EBECF0",
+  surfaceSunken: "#EAECE7",
   surfaceBase: "#FFFFFF",
   surfaceRaised: "#FFFFFF",
   /** Hairline divider. Distinct from `border`, which outlines whole controls. */
@@ -92,20 +92,24 @@ const LightColors = {
 
   // XP bar
   xpBarBackground: "#E5E7EB",
-  xpBarFill: "#6366F1",
-  xpText: "#6366F1",
+  xpBarFill: "#0B0D12",
+  xpText: "#0B0D12",
 
   // v4 additions
-  card2: "#F7F8FA",
-  primaryText: "#2563EB",
-  primaryTint: "rgba(59,130,246,0.12)",
+  card2: "#F7F8F5",
+  primaryText: "#0B0D12",
+  primaryTint: "rgba(198,242,38,0.34)",
   gold: "#A97C0A",
   goldTint: "rgba(234,179,8,0.16)",
   thumb: "#0F1218",
   /** Bottom sheets and dialogs. */
   sheet: "#FFFFFF",
-  /** Background for filled buttons with white labels. */
-  primaryFill: "#2563EB",
+  /** Background for filled buttons and "on" states. Label it with `onPrimary`. */
+  primaryFill: "#0B0D12",
+  /** Text and icons on `primaryFill` and the "cta" / "bar" gradients. */
+  onPrimary: "#D6FF3F",
+  /** Card background for the selected option in a group. */
+  selected: "#FAFDEB",
   errorFill: "#DC2626",
   /** Flame and streak accents. */
   flame: "#F97316",
@@ -117,10 +121,10 @@ const DarkColors: ColorScheme = {
   scheme: "dark",
 
   // Primary palette
-  primary: "#60A5FA",
-  primaryDark: "#3B82F6",
-  primaryLight: "#1E3A5F",
-  primaryUltraLight: "#1E293B",
+  primary: "#D6FF3F",
+  primaryDark: "#B4E000",
+  primaryLight: "#3A4416",
+  primaryUltraLight: "#1B200F",
 
   // Extended palette
   indigo: "#818CF8",
@@ -198,19 +202,21 @@ const DarkColors: ColorScheme = {
   tierDiamond: "#7DD3FC",
 
   // XP bar
-  xpBarBackground: "#374151",
-  xpBarFill: "#818CF8",
-  xpText: "#818CF8",
+  xpBarBackground: "#2A2E36",
+  xpBarFill: "#D6FF3F",
+  xpText: "#D6FF3F",
 
   // v4 additions
   card2: "#1B1E24",
-  primaryText: "#60A5FA",
-  primaryTint: "rgba(96,165,250,0.15)",
+  primaryText: "#D6FF3F",
+  primaryTint: "rgba(214,255,63,0.14)",
   gold: "#F2C94C",
   goldTint: "rgba(242,201,76,0.14)",
   thumb: "#0B0D11",
   sheet: "#16181E",
-  primaryFill: "#2F6BEA",
+  primaryFill: "#D6FF3F",
+  onPrimary: "#0B0D12",
+  selected: "#1A1F10",
   errorFill: "#E5484D",
   flame: "#FB923C",
   flameTint: "rgba(251,146,60,0.16)",

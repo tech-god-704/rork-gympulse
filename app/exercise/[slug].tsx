@@ -109,7 +109,7 @@ export default function ExerciseGuideScreen() {
                         {step.tone === "error" ? (
                           <X size={13} color={colors.error} strokeWidth={3} />
                         ) : (
-                          <Text style={[styles.numText, { color: step.tone === "primary" ? "#fff" : colors.text }]}>{i + 1}</Text>
+                          <Text style={[styles.numText, { color: step.tone === "primary" ? colors.onPrimary : colors.text }]}>{i + 1}</Text>
                         )}
                       </View>
                       <Text style={styles.body}>{item}</Text>
@@ -214,5 +214,5 @@ const createStyles = (colors: ColorScheme) =>
     breathIcon: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.cardBackground, alignItems: "center", justifyContent: "center" },
     breathText: { flex: 1, gap: 4 },
     closeFallback: { paddingHorizontal: 24, paddingVertical: 12, borderRadius: 14, backgroundColor: colors.primaryFill },
-    closeFallbackText: { color: "#fff", fontWeight: "700" },
+    closeFallbackText: { color: colors.onPrimary, fontWeight: "700" },
   });

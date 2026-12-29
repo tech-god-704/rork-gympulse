@@ -2,7 +2,6 @@ import React, { useState, useRef, useCallback, useMemo } from "react";
 import { View, StyleSheet, Animated, Platform, KeyboardAvoidingView, ScrollView, Keyboard, Pressable } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import Svg, { Path } from "react-native-svg";
 import {
   Activity,
   ArrowRight,
@@ -23,8 +22,10 @@ import { useRouter } from "expo-router";
 import { Text, TextInput } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
 import FadeIn from "@/components/ui/FadeIn";
+import Wordmark, { BrandMark } from "@/components/ui/Wordmark";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
 import { Motion, card, glow, gradient } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
 import { FitnessGoal, ExperienceLevel, UserProfile, DEFAULT_TRAINING_DAYS, WEEKDAY_SHORT } from "@/types";
@@ -60,9 +61,16 @@ const PILLARS: { Icon: LucideIcon; title: string; body: string }[] = [
   { Icon: TrendingUp, title: "Watch your strength climb", body: "Records, streaks and volume, charted for you." },
 ];
 
-/** The split we point people at for a given weekly frequency. */
-function recommendedSplit(days: number): WorkoutSplitId {
-  if (days <= 3) return "start_strong";
+/** The split we point people at for their goal, experience and weekly frequency. */
+function recommendedSplit(days: number, goal: FitnessGoal | null, level: ExperienceLevel | null): WorkoutSplitId {
+  const beginner = level === "beginner" || level === null;
+  if (goal === "lose_weight") return days <= 3 ? "lean_athletic" : "build_muscle";
+  if (goal === "get_stronger") {
+    if (days <= 3) return beginner ? "start_strong" : "strength_foundation";
+    if (days === 4) return beginner ? "build_muscle" : "phul";
+    return "powerbuilding";
+  }
+  if (days <= 3) return goal === "stay_active" && !beginner ? "lean_athletic" : "start_strong";
   if (days === 4) return "build_muscle";
   if (days === 5) return "bro_split";
   return "ppl_program";
@@ -107,7 +115,7 @@ export default function OnboardingScreen() {
     [fadeAnim, slideAnim],
   );
 
-  const rec = WORKOUT_SPLITS.find((s) => s.id === recommendedSplit(trainingDays));
+  const rec = WORKOUT_SPLITS.find((s) => s.id === recommendedSplit(trainingDays, goal, level));
   const recSchedule = useMemo(() => (rec ? planSchedule(rec.routines.length, rec.daysPerWeek) : []), [rec]);
 
   const handleBack = useCallback(() => {
@@ -158,14 +166,14 @@ export default function OnboardingScreen() {
           accessibilityLabel={`${choice.label}. ${choice.desc}`}
         >
           <View style={[styles.choiceIcon, { backgroundColor: selected ? colors.primaryFill : colors.fill }]}>
-            <Icon size={22} color={selected ? "#fff" : colors.textSecondary} strokeWidth={2.2} />
+            <Icon size={22} color={selected ? colors.onPrimary : colors.textSecondary} strokeWidth={2.2} />
           </View>
           <View style={styles.flex}>
             <Text style={styles.choiceLabel}>{choice.label}</Text>
             <Text style={styles.choiceDesc}>{choice.desc}</Text>
           </View>
           <View style={[styles.radio, selected ? { borderColor: colors.primaryFill, backgroundColor: colors.primaryFill } : { borderColor: colors.fillStrong }]}>
-            {selected && <Check size={13} color="#fff" strokeWidth={3.4} />}
+            {selected && <Check size={13} color={colors.onPrimary} strokeWidth={3.4} />}
           </View>
         </PressableScale>
       </FadeIn>
@@ -200,20 +208,11 @@ export default function OnboardingScreen() {
             {step === 0 && (
               <View style={styles.welcome}>
                 <FadeIn>
-                  <Text style={styles.wordmark}>
-                    Gym<Text style={{ color: colors.primary }}>Pulse</Text>
-                  </Text>
-                  <Svg width="100%" height={54} viewBox="0 0 320 54" preserveAspectRatio="xMinYMid meet">
-                    <Path
-                      d="M0 27h112l11-19 15 40 15-47 13 42 9-16h145"
-                      fill="none"
-                      stroke={colors.primary}
-                      strokeWidth={3.5}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </Svg>
-                  <Text style={styles.tagline}>Track it. Check it. Crush it.</Text>
+                  <View style={styles.markTile}>
+                    <BrandMark size={50} color={colors.onPrimary} hole={colors.primaryFill} />
+                  </View>
+                  <Wordmark size={48} />
+                  <Text style={styles.tagline}>{Brand.tagline}</Text>
                 </FadeIn>
 
                 <View style={styles.pillars}>
@@ -297,8 +296,8 @@ export default function OnboardingScreen() {
                         accessibilityLabel={`${d} days per week`}
                       >
                         {on ? (
-                          <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.day}>
-                            <Text style={[styles.dayNum, { color: "#fff" }]}>{d}</Text>
+                          <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.day}>
+                            <Text style={[styles.dayNum, { color: colors.onPrimary }]}>{d}</Text>
                           </LinearGradient>
                         ) : (
                           <View style={[styles.day, styles.dayOff]}>
@@ -353,15 +352,15 @@ export default function OnboardingScreen() {
       <PressableScale
         onPress={handleNext}
         disabled={!canProceed}
-        style={[styles.ctaWrap, canProceed && glow("#2563EB", colors, 0.32)]}
+        style={[styles.ctaWrap, canProceed && glow(Brand.ink, colors, 0.24)]}
         accessibilityRole="button"
         accessibilityState={{ disabled: !canProceed }}
         accessibilityLabel={ctaLabel}
         testID="onboarding-next"
       >
-        <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
+        <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.cta}>
           <Text style={styles.ctaText}>{ctaLabel}</Text>
-          <ArrowRight size={19} color="#fff" strokeWidth={2.6} />
+          <ArrowRight size={19} color={colors.onPrimary} strokeWidth={2.6} />
         </LinearGradient>
       </PressableScale>
     </View>
@@ -381,7 +380,7 @@ const createStyles = (colors: ColorScheme) =>
     stepCount: { width: 30, textAlign: "right", fontSize: 13, fontWeight: "800", color: colors.textTertiary, fontVariant: ["tabular-nums"] },
     scroll: { flexGrow: 1, paddingBottom: 18 },
     welcome: { flexGrow: 1, gap: 26, paddingTop: 22 },
-    wordmark: { fontSize: 54, fontWeight: "800", letterSpacing: -2.4, lineHeight: 60, color: colors.text },
+    markTile: { width: 76, height: 76, borderRadius: 24, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center", marginBottom: 18 },
     tagline: { fontSize: 20, fontWeight: "700", letterSpacing: -0.5, color: colors.textSecondary, marginTop: 6 },
     pillars: { gap: 16 },
     pillar: { flexDirection: "row", alignItems: "center", gap: 14 },
@@ -417,7 +416,7 @@ const createStyles = (colors: ColorScheme) =>
       alignItems: "center",
       gap: 14,
     },
-    choiceOn: { borderColor: colors.primaryFill, backgroundColor: colors.scheme === "dark" ? "#152038" : "#EEF4FF" },
+    choiceOn: { borderColor: colors.primaryFill, backgroundColor: colors.selected },
     choiceIcon: { width: 48, height: 48, borderRadius: 16, alignItems: "center", justifyContent: "center" },
     choiceLabel: { fontSize: 17, fontWeight: "800", letterSpacing: -0.3, color: colors.text },
     choiceDesc: { fontSize: 13, fontWeight: "500", lineHeight: 18, color: colors.textTertiary, marginTop: 2 },
@@ -444,5 +443,5 @@ const createStyles = (colors: ColorScheme) =>
     switchThumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: "#fff" },
     ctaWrap: { borderRadius: 20 },
     cta: { height: 60, borderRadius: 20, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-    ctaText: { fontSize: 17, fontWeight: "800", color: "#fff" },
+    ctaText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
   });

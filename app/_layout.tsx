@@ -12,6 +12,7 @@ import { ThemeProvider, useTheme } from "@/providers/ThemeProvider";
 import { useOtaUpdates } from "@/hooks/useOtaUpdates";
 import { DialogProvider } from "@/components/ui/Dialog";
 import { APP_FONTS, setFontsReady } from "@/constants/typography";
+import { Brand } from "@/constants/brand";
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -41,8 +42,8 @@ const errorStyles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#07080B", alignItems: "center", justifyContent: "center", padding: 32, gap: 10 },
   title: { fontSize: 24, fontWeight: "800", letterSpacing: -0.6, color: "#F4F5F7", textAlign: "center" },
   body: { fontSize: 15, fontWeight: "500", lineHeight: 22, color: "#8C919B", textAlign: "center", maxWidth: 300 },
-  button: { height: 52, paddingHorizontal: 28, borderRadius: 18, backgroundColor: "#2F6BEA", alignItems: "center", justifyContent: "center", marginTop: 14 },
-  buttonText: { fontSize: 16, fontWeight: "800", color: "#fff" },
+  button: { height: 52, paddingHorizontal: 28, borderRadius: 18, backgroundColor: Brand.volt, alignItems: "center", justifyContent: "center", marginTop: 14 },
+  buttonText: { fontSize: 16, fontWeight: "800", color: Brand.ink },
   detail: { fontSize: 12, color: "#8C919B", marginTop: 16, textAlign: "center" },
 });
 

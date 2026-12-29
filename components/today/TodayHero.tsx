@@ -8,6 +8,7 @@ import HeroBackdrop from "@/components/ui/HeroBackdrop";
 import { useTheme } from "@/providers/ThemeProvider";
 import { MUSCLE_GROUP_LABELS, MuscleGroup, Routine, WeightUnit, WorkoutHistory } from "@/types";
 import { glow, muscleColor } from "@/constants/theme";
+import { Brand } from "@/constants/brand";
 import { estimateRoutineDuration, formatRelativeDate } from "@/utils/helpers";
 import { formatVolume } from "@/utils/units";
 import { useExerciseLibrary } from "@/hooks/useExerciseVideos";
@@ -47,9 +48,9 @@ export default function TodayHero({ routine, eyebrow, onStart, lastSession, weig
   const extra = routine.exercises.length - peek.length;
 
   return (
-    <View style={[styles.shadow, glow("#1D46D8", colors, 0.34)]}>
+    <View style={[styles.shadow, glow(Brand.ink, colors, 0.28)]}>
       <View style={styles.card}>
-        <HeroBackdrop pulse radius={30} />
+        <HeroBackdrop mark radius={30} />
 
         <View style={styles.topRow}>
           <View style={styles.eyebrowPill}>
@@ -106,7 +107,7 @@ export default function TodayHero({ routine, eyebrow, onStart, lastSession, weig
           testID="start-workout"
         >
           <View style={styles.ctaIcon}>
-            <Play size={14} color="#fff" fill="#fff" />
+            <Play size={14} color={Brand.volt} fill={Brand.volt} />
           </View>
           <Text style={styles.ctaText}>Start workout</Text>
         </PressableScale>
@@ -130,22 +131,22 @@ const styles = StyleSheet.create({
   eyebrow: { fontSize: 11, fontWeight: "800", letterSpacing: 1.1, textTransform: "uppercase", color: "#fff" },
   duration: { flexDirection: "row", alignItems: "center", gap: 5 },
   durationText: { fontSize: 13, fontWeight: "700", color: "rgba(255,255,255,0.85)", fontVariant: ["tabular-nums"] },
-  title: { fontSize: 38, fontWeight: "800", letterSpacing: -1.6, lineHeight: 42, color: "#fff", marginTop: 2 },
+  title: { fontSize: 38, fontWeight: "800", letterSpacing: -1.6, lineHeight: 47, color: "#fff", marginTop: 2 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 6, marginTop: -4 },
   tag: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "rgba(255,255,255,0.14)", paddingVertical: 5, paddingLeft: 9, paddingRight: 11, borderRadius: 999 },
   tagDot: { width: 7, height: 7, borderRadius: 4 },
   tagText: { fontSize: 12, fontWeight: "700", color: "#fff" },
   peekRow: { flexDirection: "row", alignItems: "center", gap: 14, marginTop: 4 },
   peek: { flexDirection: "row" },
-  thumb: { width: 44, height: 58, borderRadius: 13, borderWidth: 2, borderColor: "rgba(255,255,255,0.55)", backgroundColor: "#0F1B4D" },
+  thumb: { width: 44, height: 58, borderRadius: 13, borderWidth: 2, borderColor: "rgba(255,255,255,0.55)", backgroundColor: "#22272F" },
   thumbOverlap: { marginLeft: -12 },
-  more: { backgroundColor: "rgba(10,18,60,0.85)", alignItems: "center", justifyContent: "center" },
+  more: { backgroundColor: "rgba(11,13,18,0.85)", alignItems: "center", justifyContent: "center" },
   moreText: { fontSize: 13, fontWeight: "800", color: "#fff" },
   counts: { flex: 1, gap: 1 },
   countLine: { fontSize: 14, fontWeight: "600", color: "rgba(255,255,255,0.8)" },
   countNum: { fontWeight: "800", color: "#fff", fontVariant: ["tabular-nums"] },
-  cta: { height: 58, borderRadius: 20, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 4 },
-  ctaIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: "#1D4ED8", alignItems: "center", justifyContent: "center", paddingLeft: 2 },
-  ctaText: { fontSize: 17, fontWeight: "800", letterSpacing: -0.3, color: "#0F1F66" },
+  cta: { height: 58, borderRadius: 20, backgroundColor: Brand.volt, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, marginTop: 4 },
+  ctaIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: Brand.ink, alignItems: "center", justifyContent: "center", paddingLeft: 2 },
+  ctaText: { fontSize: 17, fontWeight: "800", letterSpacing: -0.3, color: Brand.ink },
   last: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.72)", textAlign: "center", marginTop: -2 },
 });

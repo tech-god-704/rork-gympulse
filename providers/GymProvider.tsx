@@ -51,8 +51,10 @@ import {
   checkAchievements,
   migrateExistingData,
 } from "@/utils/gamification";
+import { Brand } from "@/constants/brand";
 
 const STORAGE_KEYS = {
+  // These keep their original prefix: renaming them would orphan data already on people's phones.
   PROFILE: "gympulse_profile",
   ROUTINES: "gympulse_routines",
   CUSTOM_EXERCISES: "gympulse_custom_exercises",
@@ -1297,7 +1299,7 @@ function useGymState() {
   // ─── Export / reset ───────────────────────────────────────
   const exportData = useCallback(() => {
     const payload = {
-      app: "GymPulse",
+      app: Brand.name,
       schemaVersion: CURRENT_DATA_VERSION,
       exportedAt: new Date().toISOString(),
       weightUnitNote: "All weights are stored in pounds (lbs).",
