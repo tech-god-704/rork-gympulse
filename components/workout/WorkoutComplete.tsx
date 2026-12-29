@@ -2,23 +2,25 @@ import React, { useEffect, useRef, useMemo, useState } from "react";
 import { View, StyleSheet, Animated, Dimensions, ScrollView, Easing, Modal } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { Check, Trophy, Flame, Award, Clock, Dumbbell, Zap } from "lucide-react-native";
+import { Trophy, Flame, Award, Clock, Dumbbell, Zap } from "lucide-react-native";
 import { Text } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
 import HeroBackdrop from "@/components/ui/HeroBackdrop";
+import { BrandMark } from "@/components/ui/Wordmark";
 import Meter from "@/components/ui/Meter";
 import FadeIn from "@/components/ui/FadeIn";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
 import { WeightUnit } from "@/types";
 import { formatVolume } from "@/utils/units";
-import { card, glow, gradient, numeric } from "@/constants/theme";
+import { card, glow, gradient, numeric, tint } from "@/constants/theme";
+import { Brand } from "@/constants/brand";
 import { getXPProgress } from "@/utils/gamification";
 import { useReducedMotion } from "@/hooks/useReducedMotion";
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get("window");
 const CONFETTI_COUNT = 56;
-const CONFETTI_COLORS = ["#3B82F6", "#6366F1", "#FBBF24", "#34D399", "#F472B6", "#A78BFA", "#FB923C", "#2DD4BF", "#E879F9", "#60A5FA"];
+const CONFETTI_COLORS = [Brand.volt, "#FFFFFF", "#B4E000", "#8C919B", Brand.volt, "#FBBF24", "#E9FF9E", "#34D399"];
 
 interface Props {
   visible: boolean;
@@ -145,11 +147,11 @@ export default function WorkoutComplete({
     <Animated.View style={[styles.overlay, { opacity: overlayAnim }]}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 112 }} showsVerticalScrollIndicator={false} bounces={false}>
         <View style={[styles.hero, { paddingTop: insets.top + 36 }]}>
-          <HeroBackdrop pulse />
+          <HeroBackdrop mark />
           <Animated.View style={[styles.checkCircle, { transform: [{ scale: scaleAnim }] }]}>
-            <Check size={40} color="#1D4ED8" strokeWidth={3.4} />
+            <BrandMark size={56} color={Brand.ink} hole={Brand.volt} />
           </Animated.View>
-          <Text style={styles.eyebrow}>Workout complete</Text>
+          <Text style={styles.eyebrow}>Locked in</Text>
           <Text style={styles.title} numberOfLines={2}>{routineName || "Nice work"}</Text>
 
           <View style={styles.statRow}>
@@ -175,7 +177,7 @@ export default function WorkoutComplete({
                   </Text>
                 </View>
                 {leveledUp && newLevel != null ? (
-                  <LinearGradient colors={["#4F46E5", "#8B5CF6"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.levelBadge}>
+                  <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.levelBadge}>
                     <Text style={styles.levelBadgeLabel}>LVL</Text>
                     <Text style={styles.levelBadgeText}>{newLevel}</Text>
                   </LinearGradient>
@@ -232,13 +234,13 @@ export default function WorkoutComplete({
       </ScrollView>
 
       <LinearGradient
-        colors={[colors.scheme === "dark" ? "rgba(7,8,11,0)" : "rgba(243,244,247,0)", colors.background, colors.background]}
+        colors={[tint(colors.background, 0), colors.background, colors.background]}
         locations={[0, 0.35, 1]}
         style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}
         pointerEvents="box-none"
       >
-        <PressableScale onPress={onDismiss} haptic="light" style={[styles.doneWrap, glow("#2563EB", colors, 0.3)]} accessibilityRole="button" testID="complete-done">
-          <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.done}>
+        <PressableScale onPress={onDismiss} haptic="light" style={[styles.doneWrap, glow(Brand.ink, colors, 0.24)]} accessibilityRole="button" testID="complete-done">
+          <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.done}>
             <Text style={styles.doneText}>Done</Text>
           </LinearGradient>
         </PressableScale>
@@ -273,9 +275,9 @@ const createStyles = (colors: ColorScheme) =>
   StyleSheet.create({
     overlay: { flex: 1, backgroundColor: colors.background },
     hero: { paddingHorizontal: 24, paddingBottom: 30, alignItems: "center", gap: 6, borderBottomLeftRadius: 36, borderBottomRightRadius: 36, overflow: "hidden" },
-    checkCircle: { width: 84, height: 84, borderRadius: 42, backgroundColor: "#fff", alignItems: "center", justifyContent: "center", marginBottom: 14 },
+    checkCircle: { width: 84, height: 84, borderRadius: 42, backgroundColor: Brand.volt, alignItems: "center", justifyContent: "center", marginBottom: 14 },
     eyebrow: { fontSize: 12, fontWeight: "800", letterSpacing: 1.4, textTransform: "uppercase", color: "rgba(255,255,255,0.78)" },
-    title: { fontSize: 36, fontWeight: "800", letterSpacing: -1.4, lineHeight: 41, color: "#fff", textAlign: "center" },
+    title: { fontSize: 36, fontWeight: "800", letterSpacing: -1.4, lineHeight: 46, color: "#fff", textAlign: "center" },
     statRow: { flexDirection: "row", gap: 8, marginTop: 18, alignSelf: "stretch" },
     stat: { flex: 1, backgroundColor: "rgba(255,255,255,0.13)", borderRadius: 18, paddingVertical: 14, alignItems: "center", gap: 3 },
     statValue: { fontSize: 24, fontWeight: "800", letterSpacing: -0.8, color: "#fff", marginTop: 3, ...numeric },
@@ -288,8 +290,8 @@ const createStyles = (colors: ColorScheme) =>
     xpValue: { fontSize: 44, fontWeight: "800", letterSpacing: -1.8, lineHeight: 50, color: colors.text, ...numeric },
     xpUnit: { fontSize: 20, fontWeight: "800", letterSpacing: -0.4, color: colors.primaryText },
     levelBadge: { width: 58, height: 58, borderRadius: 19, alignItems: "center", justifyContent: "center" },
-    levelBadgeLabel: { fontSize: 9, fontWeight: "800", letterSpacing: 1, color: "rgba(255,255,255,0.75)", marginBottom: -2 },
-    levelBadgeText: { fontSize: 24, fontWeight: "800", color: "#fff", ...numeric },
+    levelBadgeLabel: { fontSize: 9, fontWeight: "800", letterSpacing: 1, color: colors.onPrimary, marginBottom: -2 },
+    levelBadgeText: { fontSize: 24, fontWeight: "800", color: colors.onPrimary, ...numeric },
     duo: { flexDirection: "row", gap: 12 },
     duoCard: { flex: 1, gap: 2 },
     iconWell: { width: 40, height: 40, borderRadius: 14, alignItems: "center", justifyContent: "center", marginBottom: 8 },
@@ -301,5 +303,5 @@ const createStyles = (colors: ColorScheme) =>
     footer: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: 30, paddingHorizontal: 20 },
     doneWrap: { borderRadius: 20 },
     done: { height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-    doneText: { fontSize: 17, fontWeight: "800", color: "#fff" },
+    doneText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
   });

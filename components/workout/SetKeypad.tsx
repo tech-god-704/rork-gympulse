@@ -7,6 +7,7 @@ import PressableScale from "@/components/ui/PressableScale";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
 import { WeightUnit } from "@/types";
+import { isTimedExercise, repsLabel } from "@/utils/exerciseKinds";
 import { fromDisplayWeight, toDisplayWeight, trimNumber } from "@/utils/units";
 import { haptic } from "@/utils/haptics";
 import type { SetField } from "@/components/ExerciseCard";
@@ -60,9 +61,11 @@ export default function SetKeypad({ target, weightUnit, onClose, onCommit }: Pro
     setCarry(target.field === "weight");
   }, [target, weightUnit]);
 
+  const timed = isTimedExercise(target?.exerciseName ?? "");
+  const repsName = repsLabel(target?.exerciseName ?? "");
   const value = field === "weight" ? weight : reps;
   const setValue = field === "weight" ? setWeight : setReps;
-  const jumps = field === "weight" ? (weightUnit === "kg" ? [-5, -2.5, 2.5, 5] : [-10, -5, 5, 10]) : [-2, -1, 1, 2];
+  const jumps = field === "weight" ? (weightUnit === "kg" ? [-5, -2.5, 2.5, 5] : [-10, -5, 5, 10]) : timed ? [-10, -5, 5, 10] : [-2, -1, 1, 2];
 
   const switchField = (next: SetField) => {
     if (next === field) return;
@@ -134,9 +137,9 @@ export default function SetKeypad({ target, weightUnit, onClose, onCommit }: Pro
               style={[styles.field, on && styles.fieldOn]}
               accessibilityRole="button"
               accessibilityState={{ selected: on }}
-              accessibilityLabel={f === "weight" ? `Weight, ${weight} ${weightUnit}` : `Reps, ${reps}`}
+              accessibilityLabel={f === "weight" ? `Weight, ${weight} ${weightUnit}` : `${repsName}, ${reps}`}
             >
-              <Text style={[styles.fieldLabel, on && { color: colors.primaryText }]}>{f === "weight" ? `Weight · ${weightUnit}` : "Reps"}</Text>
+              <Text style={[styles.fieldLabel, on && { color: colors.primaryText }]}>{f === "weight" ? `Weight · ${weightUnit}` : repsName}</Text>
               <Text style={[styles.fieldValue, !on && { color: colors.textSecondary }]} numberOfLines={1} adjustsFontSizeToFit>
                 {f === "weight" ? weight : reps}
               </Text>
@@ -196,7 +199,7 @@ export default function SetKeypad({ target, weightUnit, onClose, onCommit }: Pro
       )}
 
       <PressableScale style={styles.primary} onPress={primary} accessibilityRole="button" testID="keypad-primary">
-        <Text style={styles.primaryText}>{field === "weight" ? "Next · Reps" : "Save set"}</Text>
+        <Text style={styles.primaryText}>{field === "weight" ? `Next · ${repsName}` : "Save set"}</Text>
       </PressableScale>
     </Sheet>
   );
@@ -221,5 +224,5 @@ const createStyles = (colors: ColorScheme) =>
     switchTrack: { width: 48, height: 29, borderRadius: 999, padding: 2, justifyContent: "center" },
     switchThumb: { width: 25, height: 25, borderRadius: 13, backgroundColor: "#fff" },
     primary: { height: 56, borderRadius: 18, backgroundColor: colors.primaryFill, alignItems: "center", justifyContent: "center" },
-    primaryText: { fontSize: 17, fontWeight: "800", color: "#fff" },
+    primaryText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
   });

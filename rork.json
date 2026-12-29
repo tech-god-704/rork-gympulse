@@ -2,7 +2,7 @@
   "$schema": "https://rork.com/schema/rork.json",
   "apps": [
     {
-      "name": "GymPulse AI",
+      "name": "lockd.coach",
       "path": ".",
       "framework": "react-native"
     }

@@ -99,7 +99,7 @@ export function DialogProvider({ children }: { children: React.ReactNode }) {
                   }}
                   accessibilityRole="button"
                 >
-                  <Text style={styles.confirmText}>{options.confirmLabel ?? "OK"}</Text>
+                  <Text style={[styles.confirmText, { color: options.destructive ? "#fff" : colors.onPrimary }]}>{options.confirmLabel ?? "OK"}</Text>
                 </Pressable>
               </View>
             </Animated.View>
@@ -136,5 +136,5 @@ const createStyles = (colors: ColorScheme) =>
     pressed: { opacity: 0.8 },
     cancel: { backgroundColor: colors.fill },
     cancelText: { fontSize: 15, fontWeight: "700", color: colors.text },
-    confirmText: { fontSize: 15, fontWeight: "800", color: "#fff" },
+    confirmText: { fontSize: 15, fontWeight: "800" },
   });

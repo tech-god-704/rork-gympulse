@@ -1,4 +1,4 @@
-# Updating GymPulse without a new TestFlight build
+# Updating lockd.coach without a new TestFlight build
 
 There are two kinds of live updates. Neither needs Apple review.
 

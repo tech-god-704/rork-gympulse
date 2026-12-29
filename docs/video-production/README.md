@@ -1,14 +1,14 @@
 # Exercise Demo Video Production
 
-GymPulse shows a looping form-demo clip for each exercise. All four programs
-share one master library of 26 clips, stored in the `gympulse` PocketBase
+lockd.coach shows a looping form-demo clip for each exercise. Every program
+shares one library of 54 exercises, stored in the `gympulse` PocketBase
 project (`https://gympulse.cloudpod.pro`, collection `exercises`).
 
 ## Pipeline
 
 1. Pick an exercise from `mocks/exerciseLibrary.ts` (its `slug` is the key everywhere).
 2. Generate the clip from its prompt in this folder (FAL.AI or Model Labs).
-   Use the approved Barbell Bench Press presenter as the character reference.
+   Pick the presenter from the cast in `global-rules.md` and use their locked reference image.
 3. Paste the generator's CDN link into `video_url` (plays instantly). A re-runnable
    script on the VPS copies any record with a `video_url` and an empty `video` into
    the `video` file field for permanent storage — run it after adding new clips.

@@ -11,6 +11,7 @@ import { useGym } from "@/providers/GymProvider";
 import { sessionProgress } from "@/utils/workoutStats";
 import { formatClock } from "@/utils/helpers";
 import { glow, gradient } from "@/constants/theme";
+import { Brand } from "@/constants/brand";
 
 /** Height the bar occupies, so screens can pad their scroll content. */
 export const ACTIVE_BAR_HEIGHT = 72;
@@ -49,7 +50,7 @@ export default function ActiveWorkoutBar() {
   const pct = Math.round(progress.fraction * 100);
 
   return (
-    <View style={[styles.wrapper, { bottom: 76 + insets.bottom }, glow("#1D46D8", colors, 0.34)]} pointerEvents="box-none">
+    <View style={[styles.wrapper, { bottom: 76 + insets.bottom }, glow(Brand.ink, colors, 0.3)]} pointerEvents="box-none">
       <PressableScale
         onPress={() => router.push("/(tabs)/(home)")}
         haptic="light"
@@ -57,9 +58,9 @@ export default function ActiveWorkoutBar() {
         accessibilityRole="button"
         accessibilityLabel={`Resume ${currentSession.routineName}. ${progress.completedSets} of ${progress.totalSets} sets done, ${formatClock(elapsed)} elapsed.`}
       >
-        <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.bar}>
+        <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bar, colors.scheme === "dark" && styles.barEdge]}>
           <View style={styles.iconBox}>
-            <Timer size={18} color="#fff" strokeWidth={2.4} />
+            <Timer size={18} color={Brand.volt} strokeWidth={2.4} />
           </View>
           <View style={styles.info}>
             <Text style={styles.name} numberOfLines={1}>{currentSession.routineName}</Text>
@@ -69,7 +70,7 @@ export default function ActiveWorkoutBar() {
           </View>
           <View style={styles.resume}>
             <Text style={styles.resumeText}>Resume</Text>
-            <ChevronRight size={15} color="#1D4ED8" strokeWidth={2.8} />
+            <ChevronRight size={15} color={Brand.ink} strokeWidth={2.8} />
           </View>
           <View style={styles.progressTrack}>
             <View style={[styles.progressFill, { width: `${pct}%` }]} />
@@ -83,12 +84,14 @@ export default function ActiveWorkoutBar() {
 const styles = StyleSheet.create({
   wrapper: { position: "absolute", left: 12, right: 12, borderRadius: 22 },
   bar: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 22, paddingVertical: 11, paddingLeft: 12, paddingRight: 10, minHeight: ACTIVE_BAR_HEIGHT - 12, overflow: "hidden" },
+  /** Shadows don't show on black, so the floating bar gets a visible edge instead. */
+  barEdge: { borderWidth: 1, borderColor: "rgba(214,255,63,0.35)" },
   iconBox: { width: 38, height: 38, borderRadius: 13, backgroundColor: "rgba(255,255,255,0.18)", justifyContent: "center", alignItems: "center" },
   info: { flex: 1, minWidth: 0 },
   name: { fontSize: 15, fontWeight: "800", letterSpacing: -0.3, color: "#fff" },
   meta: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.8)", marginTop: 1, fontVariant: ["tabular-nums"] },
-  resume: { flexDirection: "row", alignItems: "center", gap: 1, height: 36, paddingLeft: 13, paddingRight: 8, borderRadius: 18, backgroundColor: "#fff" },
-  resumeText: { fontSize: 13, fontWeight: "800", color: "#1D4ED8" },
+  resume: { flexDirection: "row", alignItems: "center", gap: 1, height: 36, paddingLeft: 13, paddingRight: 8, borderRadius: 18, backgroundColor: Brand.volt },
+  resumeText: { fontSize: 13, fontWeight: "800", color: Brand.ink },
   progressTrack: { position: "absolute", left: 0, right: 0, bottom: 0, height: 3, backgroundColor: "rgba(255,255,255,0.18)" },
-  progressFill: { height: 3, backgroundColor: "#fff" },
+  progressFill: { height: 3, backgroundColor: Brand.volt },
 });

@@ -169,7 +169,7 @@ export interface WorkoutSplit {
   name: string;
   shortDescription: string;
   daysPerWeek: number;
-  /** GymPulse's own programs, shown first in the splits browser. */
+  /** Our own programs, shown first in the splits browser. */
   featured?: boolean;
   routines: RoutineTemplate[];
 }
@@ -468,7 +468,7 @@ const POWERBUILDING_ROUTINES: RoutineTemplate[] = [
 ];
 
 // ===================================================================
-//  GYMPULSE PROGRAMS — share the 26-clip demo library (mocks/exerciseLibrary.ts)
+//  LOCKD PROGRAMS — share the 26-clip demo library (mocks/exerciseLibrary.ts)
 //  Reps are the bottom of each range; double progression builds up from there.
 // ===================================================================
 const START_STRONG_ROUTINES: RoutineTemplate[] = [

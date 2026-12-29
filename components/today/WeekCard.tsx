@@ -71,7 +71,7 @@ export default function WeekCard({ completedDates, streak, goal, weekStartsOn }:
           </Text>
         </View>
         <View style={styles.info}>
-          <Text style={styles.title}>{reached ? "Weekly goal reached" : "This week"}</Text>
+          <Text style={styles.title}>{reached ? "Week locked in" : "This week"}</Text>
           <Text style={styles.sub}>
             {reached
               ? "Anything from here is a bonus."
@@ -98,7 +98,7 @@ export default function WeekCard({ completedDates, streak, goal, weekStartsOn }:
               ]}
             >
               {d.done ? (
-                <Check size={16} color="#fff" strokeWidth={3.2} />
+                <Check size={16} color={colors.onPrimary} strokeWidth={3.2} />
               ) : (
                 <Text style={[styles.num, d.today && { color: colors.primaryText }, d.future && { opacity: 0.45 }]}>{d.num}</Text>
               )}

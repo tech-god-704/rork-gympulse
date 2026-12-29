@@ -6,6 +6,7 @@ import { Text } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { formatReps, isTimedExercise } from "@/utils/exerciseKinds";
 import { WorkoutSessionExercise, MUSCLE_GROUP_LABELS, WeightUnit, ExercisePerformance, PersonalRecord, SetData } from "@/types";
 import { estimateOneRepMax } from "@/utils/workoutStats";
 import { formatWeight } from "@/utils/units";
@@ -118,6 +119,7 @@ function ExerciseCard({
   const totalSets = sets.length || exercise.sets;
   const hasSets = sets.length > 0;
   const accent = muscleColor(exercise.muscleGroup, colors);
+  const timed = isTimedExercise(exercise.exerciseName);
   const nextSetNumber = sets.find((s) => !s.completed)?.setNumber;
 
   // Same 1RM estimator the provider records PRs with, so the badge can't
@@ -161,7 +163,7 @@ function ExerciseCard({
   const first = sets[0];
   const summary = isSkipped
     ? "Skipped"
-    : `${MUSCLE_GROUP_LABELS[exercise.muscleGroup]} · ${totalSets} × ${first?.reps ?? exercise.reps}${
+    : `${MUSCLE_GROUP_LABELS[exercise.muscleGroup]} · ${totalSets} × ${formatReps(first?.reps ?? exercise.reps, exercise.exerciseName)}${
         expanded ? "" : ` · ${formatWeight(first?.weight ?? exercise.weight, weightUnit)}`
       }`;
   const countLabel = isSkipped ? "Skipped" : exercise.completed ? "Done" : `${completedSets}/${totalSets}`;
@@ -220,7 +222,7 @@ function ExerciseCard({
           <View style={styles.contextRow}>
             <Text style={styles.context} numberOfLines={1}>
               {prevBest && previousPerformance
-                ? `Last time · ${formatWeight(prevBest.weight, weightUnit)} × ${prevBest.reps} · ${formatRelativeDate(previousPerformance.date)}`
+                ? `Last time · ${formatWeight(prevBest.weight, weightUnit)} × ${formatReps(prevBest.reps, exercise.exerciseName)} · ${formatRelativeDate(previousPerformance.date)}`
                 : "First time logging this one"}
             </Text>
             {demo && (
@@ -240,7 +242,7 @@ function ExerciseCard({
             <Text style={[styles.th, styles.colSet]}>SET</Text>
             <Text style={[styles.th, styles.colPrev]}>PREVIOUS</Text>
             <Text style={[styles.th, styles.colVal]}>{weightUnit === "kg" ? "KG" : "LB"}</Text>
-            <Text style={[styles.th, styles.colVal]}>REPS</Text>
+            <Text style={[styles.th, styles.colVal]}>{timed ? "SEC" : "REPS"}</Text>
             <View style={styles.colCheck} />
           </View>
 
@@ -257,12 +259,12 @@ function ExerciseCard({
                     {pr ? (
                       <Trophy size={13} color={colors.gold} strokeWidth={2.6} />
                     ) : (
-                      <Text style={[styles.setNum, isNext && { color: "#fff" }, set.completed && { color: colors.success }]}>{set.setNumber}</Text>
+                      <Text style={[styles.setNum, isNext && { color: colors.onPrimary }, set.completed && { color: colors.success }]}>{set.setNumber}</Text>
                     )}
                   </View>
                 </View>
                 <Text style={[styles.prev, styles.colPrev]} numberOfLines={1}>
-                  {previous ? `${formatWeight(previous.weight, weightUnit, { withUnit: false })} × ${previous.reps}` : "—"}
+                  {previous ? `${formatWeight(previous.weight, weightUnit, { withUnit: false })} × ${formatReps(previous.reps, exercise.exerciseName)}` : "—"}
                 </Text>
                 <View style={styles.colVal}>
                   <PressableScale
@@ -283,7 +285,7 @@ function ExerciseCard({
                     haptic="select"
                     onPress={() => onEditSet?.(exerciseId, set.setNumber, "reps")}
                     accessibilityRole="button"
-                    accessibilityLabel={`Edit reps for set ${set.setNumber}, currently ${set.reps}`}
+                    accessibilityLabel={`Edit ${timed ? "seconds" : "reps"} for set ${set.setNumber}, currently ${set.reps}`}
                   >
                     <Text style={cellText}>{set.reps}</Text>
                   </PressableScale>
@@ -294,7 +296,7 @@ function ExerciseCard({
                     next={isNext}
                     colors={colors}
                     onPress={() => handleSetToggle(set.setNumber, set.completed)}
-                    label={`Set ${set.setNumber}, ${set.reps} reps at ${formatWeight(set.weight, weightUnit)}`}
+                    label={`Set ${set.setNumber}, ${set.reps} ${timed ? "seconds" : "reps"} at ${formatWeight(set.weight, weightUnit)}`}
                   />
                 </View>
               </View>

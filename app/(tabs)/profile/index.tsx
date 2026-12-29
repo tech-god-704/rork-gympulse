@@ -32,6 +32,7 @@ import HeroBackdrop from "@/components/ui/HeroBackdrop";
 import { useDialog } from "@/components/ui/Dialog";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
+import { Brand } from "@/constants/brand";
 import { card, glow } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
 import { FitnessGoal, ExperienceLevel, GOAL_LABELS, LEVEL_LABELS, WeightUnit, AppTheme, WeekStart } from "@/types";
@@ -95,7 +96,7 @@ export default function ProfileScreen() {
 
   const handleExport = useCallback(async () => {
     try {
-      await Share.share({ title: "GymPulse data export", message: exportData() });
+      await Share.share({ title: `${Brand.name} data export`, message: exportData() });
     } catch {
       dialog.alert("Export failed", "Could not open the share sheet. Please try again.");
     }
@@ -164,7 +165,7 @@ export default function ProfileScreen() {
         }
       >
         {/* ── Identity ── */}
-        <FadeIn style={[styles.heroShadow, glow("#1D46D8", colors, 0.26)]}>
+        <FadeIn style={[styles.heroShadow, glow(Brand.ink, colors, 0.24)]}>
           <View style={styles.hero}>
             <HeroBackdrop tone="ink" radius={30} />
             <View style={styles.identity}>
@@ -182,7 +183,7 @@ export default function ProfileScreen() {
                     autoFocus
                     maxLength={40}
                     returnKeyType="done"
-                    selectionColor="#fff"
+                    selectionColor={Brand.volt}
                     accessibilityLabel="Your name"
                   />
                 ) : (
@@ -218,7 +219,7 @@ export default function ProfileScreen() {
                 </Text>
                 <Text style={styles.xpLabel}>{gamification.totalXP.toLocaleString()} XP</Text>
               </View>
-              <Meter value={xp.fraction} color="#fff" trackColor="rgba(255,255,255,0.2)" />
+              <Meter value={xp.fraction} color={Brand.volt} trackColor="rgba(255,255,255,0.2)" />
               <Text style={styles.xpHint}>
                 {atMax ? "Max level reached" : `${Math.max(xp.nextLevelXP - gamification.totalXP, 0).toLocaleString()} XP to level ${level + 1}`}
               </Text>
@@ -242,7 +243,7 @@ export default function ProfileScreen() {
 
             {!premium.isPremium && (
               <PressableScale onPress={() => router.push("/paywall")} haptic="light" style={styles.upgrade} accessibilityRole="button">
-                <Crown size={17} color="#1D4ED8" />
+                <Crown size={17} color={Brand.ink} />
                 <Text style={styles.upgradeText}>Upgrade to Pro</Text>
               </PressableScale>
             )}
@@ -396,7 +397,7 @@ export default function ProfileScreen() {
         </View>
 
         <View style={styles.footer}>
-          <Text style={styles.footerText}>GymPulse · Track it. Check it. Crush it.</Text>
+          <Text style={styles.footerText}>{Brand.name} · {Brand.tagline}</Text>
           <Text style={styles.footerSub}>v1.0 · Quntm Technology Group LLC</Text>
         </View>
       </ScrollView>
@@ -516,8 +517,8 @@ const createStyles = (colors: ColorScheme) =>
     nameRow: { flexDirection: "row", alignItems: "center", gap: 8 },
     name: { flexShrink: 1, fontSize: 24, fontWeight: "800", letterSpacing: -0.7, color: "#fff" },
     nameInput: { fontSize: 24, fontWeight: "800", letterSpacing: -0.7, color: "#fff", borderBottomWidth: 2, borderBottomColor: "rgba(255,255,255,0.6)", paddingVertical: 2 },
-    proTag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 7, backgroundColor: "#fff" },
-    proTagText: { fontSize: 11, fontWeight: "800", letterSpacing: 1, color: "#1D4ED8" },
+    proTag: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 7, backgroundColor: Brand.volt },
+    proTagText: { fontSize: 11, fontWeight: "800", letterSpacing: 1, color: Brand.ink },
     sub: { fontSize: 13, fontWeight: "600", color: "rgba(255,255,255,0.75)", marginTop: 3 },
     levelBlock: { gap: 8 },
     xpLabels: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 8 },
@@ -529,8 +530,8 @@ const createStyles = (colors: ColorScheme) =>
     heroStatValueRow: { flexDirection: "row", alignItems: "center", gap: 4 },
     heroStatValue: { fontSize: 24, fontWeight: "800", letterSpacing: -0.7, color: "#fff", fontVariant: ["tabular-nums"] },
     heroStatLabel: { fontSize: 12, fontWeight: "600", color: "rgba(255,255,255,0.72)" },
-    upgrade: { height: 52, borderRadius: 18, backgroundColor: "#fff", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
-    upgradeText: { fontSize: 16, fontWeight: "800", color: "#0F1F66" },
+    upgrade: { height: 52, borderRadius: 18, backgroundColor: Brand.volt, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 },
+    upgradeText: { fontSize: 16, fontWeight: "800", color: Brand.ink },
     list: { paddingVertical: 2, paddingHorizontal: 16 },
     lifeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 12, minHeight: 52 },
     row: { flexDirection: "row", alignItems: "center", gap: 12, minHeight: 60, paddingVertical: 10 },

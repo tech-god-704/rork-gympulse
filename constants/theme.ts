@@ -252,24 +252,27 @@ export function dominantMuscleColor(
   return muscleColor(best, colors);
 }
 
-// ─── Gradients (v4) ─────────────────────────────────────────
-// The signature gradient is reserved for hero moments: the Today hero, the rest
-// bar, workout completion, level-ups and the paywall CTA. Everything else stays flat.
+// ─── Gradients ──────────────────────────────────────────────
+// "hero" and "ink" are dark in both themes, so white text and volt accents always
+// work on them. "cta" and "bar" flip with the theme: ink in light mode, volt in
+// dark. Anything drawn on those two must use `colors.onPrimary`.
 
-type GradientName = "hero" | "bar" | "pr" | "ink";
+type GradientName = "hero" | "ink" | "cta" | "bar" | "pr";
 
 const GRADIENTS: Record<"light" | "dark", Record<GradientName, readonly [string, string, ...string[]]>> = {
   light: {
-    hero: ["#0F1F66", "#1D46D8", "#3478F6"],
-    bar: ["#2563EB", "#6366F1"],
+    hero: ["#0B0D12", "#14171D", "#22272F"],
+    ink: ["#07080B", "#0F1217", "#1B2015"],
+    cta: ["#0B0D12", "#1D2129"],
+    bar: ["#0B0D12", "#2B313C"],
     pr: ["#92400E", "#D97706", "#F2C94C"],
-    ink: ["#070B18", "#0F1A45", "#1B2F8F"],
   },
   dark: {
-    hero: ["#0C1850", "#1A3EC4", "#2F6BEA"],
-    bar: ["#3B82F6", "#818CF8"],
+    hero: ["#15181E", "#1B1F26", "#262B34"],
+    ink: ["#101217", "#15181E", "#1F2417"],
+    cta: ["#DEFF5C", "#C8F526"],
+    bar: ["#C8F526", "#D6FF3F"],
     pr: ["#92400E", "#D97706", "#F2C94C"],
-    ink: ["#0A0E1C", "#101B48", "#1A2C86"],
   },
 };
 

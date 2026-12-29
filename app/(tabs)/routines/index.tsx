@@ -10,7 +10,9 @@ import FadeIn from "@/components/ui/FadeIn";
 import HeroBackdrop from "@/components/ui/HeroBackdrop";
 import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
-import { card, dominantMuscleColor, glow, gradient, muscleColor } from "@/constants/theme";
+import { Brand } from "@/constants/brand";
+import { formatReps } from "@/utils/exerciseKinds";
+import { card, dominantMuscleColor, glow, gradient, muscleColor, onColor } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
 import { MuscleGroup, MUSCLE_GROUP_LABELS, Routine, WeekDay, WEEKDAY_SHORT } from "@/types";
 import { estimateRoutineDuration } from "@/utils/helpers";
@@ -101,7 +103,7 @@ export default function RoutinesScreen() {
     [selectedSplit, takenDays],
   );
 
-  // GymPulse's own programs come first; the rest are the classics.
+  // Our own programs come first; the rest are the classics.
   const featured = WORKOUT_SPLITS.filter((s) => s.featured);
   const classic = WORKOUT_SPLITS.filter((s) => !s.featured);
 
@@ -132,7 +134,7 @@ export default function RoutinesScreen() {
               accessibilityRole="button"
               accessibilityLabel="Create a new routine"
             >
-              <Plus size={22} color="#fff" strokeWidth={2.6} />
+              <Plus size={22} color={colors.onPrimary} strokeWidth={2.6} />
             </PressableScale>
           </View>
         </View>
@@ -141,20 +143,20 @@ export default function RoutinesScreen() {
           <PressableScale
             onPress={() => setShowTemplates(true)}
             scaleTo={0.98}
-            style={[styles.splitsCard, glow("#1D46D8", colors, 0.28)]}
+            style={[styles.splitsCard, glow(Brand.ink, colors, 0.22)]}
             accessibilityRole="button"
             accessibilityLabel="Browse workout splits"
           >
             <HeroBackdrop tone="ink" radius={26} />
             <View style={styles.splitsIcon}>
-              <LayoutGrid size={22} color="#fff" />
+              <LayoutGrid size={22} color={Brand.volt} />
             </View>
             <View style={styles.flex}>
               <Text style={styles.splitsTitle}>Workout splits</Text>
               <Text style={styles.splitsSub}>{WORKOUT_SPLITS.length} proven programs, added in one tap</Text>
             </View>
             <View style={styles.splitsGo}>
-              <ChevronRight size={18} color="#0F1F66" strokeWidth={2.8} />
+              <ChevronRight size={18} color={Brand.ink} strokeWidth={2.8} />
             </View>
           </PressableScale>
         </FadeIn>
@@ -248,7 +250,7 @@ export default function RoutinesScreen() {
                           const on = scheduled.includes(day);
                           return (
                             <View key={day} style={[styles.day, on && { backgroundColor: accent }]}>
-                              <Text style={[styles.dayText, on && { color: "#fff" }]}>{letter}</Text>
+                              <Text style={[styles.dayText, on && { color: onColor(accent) }]}>{letter}</Text>
                             </View>
                           );
                         })}
@@ -321,7 +323,7 @@ export default function RoutinesScreen() {
                     accessibilityRole="button"
                     accessibilityState={{ selected: active }}
                   >
-                    <Text style={[styles.suggestionText, active && { color: "#fff" }]}>{name}</Text>
+                    <Text style={[styles.suggestionText, active && { color: colors.onPrimary }]}>{name}</Text>
                   </PressableScale>
                 );
               })}
@@ -364,7 +366,7 @@ export default function RoutinesScreen() {
                 <Text style={styles.pageSub}>Add a split and every routine lands in your list, already scheduled.</Text>
               </View>
 
-              <Text style={[styles.sectionLabel, { color: colors.primaryText, paddingTop: 8 }]}>GymPulse programs</Text>
+              <Text style={[styles.sectionLabel, { color: colors.primaryText, paddingTop: 8 }]}>{Brand.word} programs</Text>
               {featured.map((split) => (
                 <PressableScale
                   key={split.id}
@@ -374,7 +376,7 @@ export default function RoutinesScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={`${split.name}. ${split.daysPerWeek} days a week. ${split.shortDescription}`}
                 >
-                  <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.daysBadge}>
+                  <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.daysBadge}>
                     <Text style={styles.daysBadgeNum}>{split.daysPerWeek}</Text>
                     <Text style={styles.daysBadgeLabel}>days</Text>
                   </LinearGradient>
@@ -447,7 +449,7 @@ export default function RoutinesScreen() {
                         <View key={`${ex.name}-${eIdx}`} style={[styles.previewRow, styles.rowTopBorder]}>
                           <View style={[styles.tagDot, { backgroundColor: muscleColor(ex.muscleGroup as MuscleGroup, colors) }]} />
                           <Text style={styles.previewEx} numberOfLines={1}>{ex.name}</Text>
-                          <Text style={styles.previewScheme}>{ex.sets} × {ex.reps}</Text>
+                          <Text style={styles.previewScheme}>{ex.sets} × {formatReps(ex.reps, ex.name)}</Text>
                         </View>
                       ))}
                     </View>
@@ -461,8 +463,8 @@ export default function RoutinesScreen() {
                 style={[styles.confirmBar, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}
                 pointerEvents="box-none"
               >
-                <PressableScale onPress={handleConfirmSplit} style={[styles.confirmWrap, glow("#2563EB", colors, 0.3)]} accessibilityRole="button" testID="add-split">
-                  <LinearGradient colors={gradient("hero", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.confirmBtn}>
+                <PressableScale onPress={handleConfirmSplit} style={[styles.confirmWrap, glow(Brand.ink, colors, 0.24)]} accessibilityRole="button" testID="add-split">
+                  <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.confirmBtn}>
                     <Text style={styles.confirmText}>
                       Add {selectedSplit.routines.length === 1 ? "this routine" : `all ${selectedSplit.routines.length} routines`}
                     </Text>
@@ -493,7 +495,7 @@ const createStyles = (colors: ColorScheme) =>
     splitsIcon: { width: 48, height: 48, borderRadius: 16, backgroundColor: "rgba(255,255,255,0.14)", alignItems: "center", justifyContent: "center" },
     splitsTitle: { fontSize: 18, fontWeight: "800", letterSpacing: -0.4, color: "#fff" },
     splitsSub: { fontSize: 13, fontWeight: "600", color: "rgba(255,255,255,0.78)", marginTop: 2 },
-    splitsGo: { width: 34, height: 34, borderRadius: 17, backgroundColor: "#fff", alignItems: "center", justifyContent: "center" },
+    splitsGo: { width: 34, height: 34, borderRadius: 17, backgroundColor: Brand.volt, alignItems: "center", justifyContent: "center" },
     list: { gap: 12 },
     sectionLabel: { fontSize: 12, fontWeight: "800", letterSpacing: 1, textTransform: "uppercase", color: colors.textTertiary, paddingLeft: 2 },
     routineCard: { ...card(colors, 26), padding: 18, paddingLeft: 22, gap: 14, overflow: "hidden" },
@@ -555,15 +557,15 @@ const createStyles = (colors: ColorScheme) =>
     suggestionText: { fontSize: 13, fontWeight: "700", color: colors.textSecondary },
     dialogActions: { flexDirection: "row", gap: 10, paddingTop: 4 },
     dialogBtn: { flex: 1, height: 50, borderRadius: 16, alignItems: "center", justifyContent: "center" },
-    dialogBtnText: { fontSize: 15, fontWeight: "800", color: "#fff" },
+    dialogBtnText: { fontSize: 15, fontWeight: "800", color: colors.onPrimary },
     back: { height: 44, alignSelf: "flex-start", marginLeft: -6, flexDirection: "row", alignItems: "center", gap: 2 },
     backText: { fontSize: 16, fontWeight: "700", color: colors.primaryText },
     pageHead: { gap: 6, marginTop: -4 },
     pageSub: { fontSize: 15, fontWeight: "500", lineHeight: 22, color: colors.textSecondary },
     featuredCard: { ...card(colors, 24), padding: 14, flexDirection: "row", alignItems: "center", gap: 14 },
     daysBadge: { width: 58, height: 68, borderRadius: 18, alignItems: "center", justifyContent: "center" },
-    daysBadgeNum: { fontSize: 28, fontWeight: "800", lineHeight: 30, color: "#fff" },
-    daysBadgeLabel: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", color: "rgba(255,255,255,0.85)" },
+    daysBadgeNum: { fontSize: 28, fontWeight: "800", lineHeight: 30, color: colors.onPrimary },
+    daysBadgeLabel: { fontSize: 10, fontWeight: "800", letterSpacing: 0.8, textTransform: "uppercase", color: colors.onPrimary },
     featuredName: { fontSize: 17, fontWeight: "800", letterSpacing: -0.4, color: colors.text },
     featuredDesc: { fontSize: 13, fontWeight: "500", color: colors.textTertiary },
     featuredRoutines: { fontSize: 12, fontWeight: "600", color: colors.textSecondary },
@@ -589,5 +591,5 @@ const createStyles = (colors: ColorScheme) =>
     confirmBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: 30, paddingHorizontal: 20 },
     confirmWrap: { borderRadius: 20 },
     confirmBtn: { height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-    confirmText: { fontSize: 17, fontWeight: "800", color: "#fff" },
+    confirmText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
   });

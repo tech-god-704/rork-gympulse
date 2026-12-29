@@ -37,11 +37,11 @@ export async function hasNotificationPermission(): Promise<boolean> {
 
 // ── Post-workout congratulations ────────────────────────────────
 const COMPLETION_MESSAGES = [
-  { title: "Workout Complete", body: "Great work today! Consistency builds results." },
-  { title: "Session Done", body: "Another workout in the books. Keep it up!" },
-  { title: "Crushed It", body: "That's how it's done. Rest up and recover." },
-  { title: "Strong Finish", body: "You showed up and put in the work. That's what counts." },
-  { title: "Well Done", body: "Your future self will thank you for today's effort." },
+  { title: "Locked in", body: "That one counts. Consistency builds results." },
+  { title: "Session done", body: "Another one in the books." },
+  { title: "That's how it's done", body: "Now eat, sleep and recover." },
+  { title: "Strong finish", body: "You showed up and did the work." },
+  { title: "Work's in", body: "Beat these numbers next time." },
 ];
 
 export async function sendWorkoutCompleteNotification(
@@ -49,6 +49,7 @@ export async function sendWorkoutCompleteNotification(
   duration: number,
   newPRs: number,
 ) {
+  if (Platform.OS === "web") return;
   const base = COMPLETION_MESSAGES[Math.floor(Math.random() * COMPLETION_MESSAGES.length)];
   let body = base.body;
 
@@ -71,12 +72,13 @@ export async function sendWorkoutCompleteNotification(
 
 // ── Streak milestone notifications ──────────────────────────────
 export async function sendStreakMilestoneNotification(streak: number) {
+  if (Platform.OS === "web") return;
   if (![3, 5, 7, 10, 14, 21, 30, 50, 75, 100].includes(streak)) return;
 
   await Notifications.scheduleNotificationAsync({
     content: {
-      title: `${streak}-Day Streak!`,
-      body: `You've worked out ${streak} days in a row. Incredible discipline.`,
+      title: `${streak} days locked in`,
+      body: `${streak} days in a row. Keep it going.`,
       sound: "default",
     },
     trigger: { type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL, seconds: 3 },
@@ -86,7 +88,7 @@ export async function sendStreakMilestoneNotification(streak: number) {
 // ── Daily workout reminder ──────────────────────────────────────
 const REMINDER_MESSAGES = [
   "You haven't trained yet today. Even a short session counts.",
-  "No workout logged today. Time to get moving?",
+  "Nothing logged today. Time to get moving?",
   "Your routine is waiting. Show up for yourself today.",
   "Rest days are important, but is today one? Don't skip what you planned.",
   "Consistency beats intensity. A quick session is better than none.",
@@ -117,6 +119,7 @@ async function cancel(id: string) {
  * the repeating schedule is restored the next time the app opens untrained.
  */
 export async function refreshDailyReminder(options: ReminderOptions) {
+  if (Platform.OS === "web") return;
   const hour = Math.min(23, Math.max(0, Math.round(options.reminderHour)));
   await cancel(DAILY_REMINDER_ID);
   await cancel(REST_DAY_NUDGE_ID);
@@ -128,7 +131,7 @@ export async function refreshDailyReminder(options: ReminderOptions) {
     await Notifications.scheduleNotificationAsync({
       identifier: REST_DAY_NUDGE_ID,
       content: {
-        title: "Time to Train",
+        title: "Time to lock in",
         body: pickReminder(),
         sound: "default",
       },
@@ -140,7 +143,7 @@ export async function refreshDailyReminder(options: ReminderOptions) {
   await Notifications.scheduleNotificationAsync({
     identifier: DAILY_REMINDER_ID,
     content: {
-      title: "Time to Train",
+      title: "Time to lock in",
       body: pickReminder(),
       sound: "default",
     },
@@ -164,7 +167,7 @@ export async function scheduleWeeklySummary() {
   await Notifications.scheduleNotificationAsync({
     identifier: WEEKLY_SUMMARY_ID,
     content: {
-      title: "Weekly Recap",
+      title: "Your week, locked in",
       body: "Check your progress tab to see how this week went.",
       sound: "default",
     },
