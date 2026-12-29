@@ -10,7 +10,7 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { useGym } from "@/providers/GymProvider";
 import { sessionProgress } from "@/utils/workoutStats";
 import { formatClock } from "@/utils/helpers";
-import { glow, gradient } from "@/constants/theme";
+import { glow, gradient, tabBarHeight } from "@/constants/theme";
 import { Brand } from "@/constants/brand";
 
 /** Height the bar occupies, so screens can pad their scroll content. */
@@ -50,7 +50,7 @@ export default function ActiveWorkoutBar() {
   const pct = Math.round(progress.fraction * 100);
 
   return (
-    <View style={[styles.wrapper, { bottom: 76 + insets.bottom }, glow(Brand.ink, colors, 0.3)]} pointerEvents="box-none">
+    <View style={[styles.wrapper, { bottom: tabBarHeight(insets.bottom) + 8 }, glow(Brand.ink, colors, 0.3)]} pointerEvents="box-none">
       <PressableScale
         onPress={() => router.push("/(tabs)/(home)")}
         haptic="light"
