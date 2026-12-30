@@ -9,9 +9,6 @@
 import type { WorkoutSplitId } from "@/mocks/exercises";
 import type { PremiumStatus, SubscriptionPlan } from "@/types";
 
-/** The RevenueCat entitlement identifier. */
-export const ENTITLEMENT = "pro";
-
 export const FREE_SPLITS: readonly WorkoutSplitId[] = ["start_strong", "build_muscle", "full_body", "upper_lower"];
 export const FREE_ROUTINE_LIMIT = 6;
 
@@ -47,9 +44,9 @@ interface ActiveEntitlement {
   willRenew: boolean;
 }
 
-/** Translates RevenueCat's answer into what the app stores. */
-export function entitlementFrom(active: Record<string, ActiveEntitlement | undefined>): Entitlement {
-  const e = active[ENTITLEMENT];
+/** Translates RevenueCat's answer into what the app stores. `id` is the entitlement that means Pro. */
+export function entitlementFrom(active: Record<string, ActiveEntitlement | undefined>, id: string): Entitlement {
+  const e = active[id];
   if (!e) return { isPremium: false, plan: null, subscribedAt: null, renews: false, expiresAt: null };
   return {
     isPremium: true,

@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Platform } from "react-native";
 import Purchases, { INTRO_ELIGIBILITY_STATUS, LOG_LEVEL, PURCHASES_ERROR_CODE, type CustomerInfo, type PurchasesPackage } from "react-native-purchases";
-import { purchasesApiKey } from "@/constants/purchases";
+import { storeConfig } from "@/constants/purchases";
 import { useGym } from "@/providers/GymProvider";
 import type { SubscriptionPlan } from "@/types";
 import { entitlementFrom, trialDays, yearlySaving } from "@/utils/pro";
@@ -34,16 +34,16 @@ interface PurchasesValue {
 
 const PurchasesContext = createContext<PurchasesValue | null>(null);
 
+const store = storeConfig();
 let configured: boolean | null = null;
 
 /** Sets the SDK up once. Returns false where purchases can't work, which leaves everything unlocked. */
 function configure(): boolean {
   if (configured !== null) return configured;
-  const apiKey = purchasesApiKey();
-  if (!apiKey) return (configured = false);
+  if (!store) return (configured = false);
   try {
     void Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.WARN : LOG_LEVEL.ERROR).catch(() => {});
-    Purchases.configure({ apiKey });
+    Purchases.configure({ apiKey: store.apiKey });
     configured = true;
   } catch {
     configured = false;
@@ -78,7 +78,7 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
 
   const apply = useCallback(
     (info: CustomerInfo) => {
-      const entitlement = entitlementFrom(info.entitlements.active);
+      const entitlement = entitlementFrom(info.entitlements.active, store?.entitlement ?? "");
       syncEntitlement(entitlement);
       return entitlement.isPremium;
     },
@@ -99,14 +99,14 @@ export function PurchasesProvider({ children }: { children: React.ReactNode }) {
   }, [supported, isLoading, apply]);
 
   const loadPlans = useCallback(async () => {
-    if (!supported) return;
+    if (!supported || !store) return;
     setPlansFailed(false);
     try {
-      const { current } = await Purchases.getOfferings();
+      const offering = (await Purchases.getOfferings()).all[store.offering];
       const found: Partial<Record<SubscriptionPlan, PurchasesPackage>> = {};
-      if (current?.annual) found.yearly = current.annual;
-      if (current?.monthly) found.monthly = current.monthly;
-      if (current?.lifetime) found.lifetime = current.lifetime;
+      if (offering?.annual) found.yearly = offering.annual;
+      if (offering?.monthly) found.monthly = offering.monthly;
+      if (offering?.lifetime) found.lifetime = offering.lifetime;
       packages.current = found;
 
       // Apple decides who gets a trial (one per person). Never promise one it hasn't confirmed.
