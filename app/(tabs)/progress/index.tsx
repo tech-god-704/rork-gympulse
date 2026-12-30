@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView, Pressable, RefreshControl, useWindowDimen
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import Svg, { Circle, Defs, Line, LinearGradient as SvgGradient, Path, Polyline, Stop } from "react-native-svg";
-import { BarChart3, ChevronRight, Sparkles, Dumbbell, Trophy, Clock, Timer, TrendingUp, TrendingDown, Flame, Check, type LucideIcon } from "lucide-react-native";
+import { BarChart3, ChevronRight, Sparkles, Dumbbell, Trophy, Clock, Timer, TrendingUp, TrendingDown, Flame, Check, type LucideIcon, Lock } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { Text } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
@@ -17,6 +17,7 @@ import { Brand } from "@/constants/brand";
 import { formatReps } from "@/utils/exerciseKinds";
 import { card, dominantMuscleColor, gradient, muscleColor } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
+import { usePurchases } from "@/providers/PurchasesProvider";
 import {
   getMonthCalendarDates,
   getToday,
@@ -54,7 +55,8 @@ export default function ProgressScreen() {
   const router = useRouter();
   const dialog = useDialog();
   const { width } = useWindowDimensions();
-  const { streak, history, refreshData, personalRecords, routines, settings, premium, currentSession, deleteWorkout } = useGym();
+  const { streak, history, refreshData, personalRecords, routines, settings, currentSession, deleteWorkout } = useGym();
+  const { locked } = usePurchases();
   const wu = settings.weightUnit;
   const [refreshing, setRefreshing] = useState(false);
   const [range, setRange] = useState<ProgressRange>("4w");
@@ -290,7 +292,7 @@ export default function ProgressScreen() {
             </FadeIn>
 
             {/* ─── Pro upsell ─── */}
-            {!premium.isPremium && (
+            {locked && (
               <PressableScale onPress={() => router.push("/paywall")} scaleTo={0.98} style={styles.upsell} accessibilityRole="button" accessibilityLabel="Go deeper with Pro">
                 <HeroBackdrop tone="ink" radius={26} />
                 <View style={styles.upsellIcon}>
@@ -298,10 +300,10 @@ export default function ProgressScreen() {
                 </View>
                 <View style={styles.flex}>
                   <Text style={styles.upsellTitle}>Go deeper with Pro</Text>
-                  <Text style={styles.upsellBody}>Overload trends for every exercise and your full history.</Text>
+                  <Text style={styles.upsellBody}>Strength trends for every lift, not just your top one.</Text>
                 </View>
                 <View style={styles.upsellPill}>
-                  <Text style={styles.upsellPillText}>Try free</Text>
+                  <Text style={styles.upsellPillText}>See Pro</Text>
                 </View>
               </PressableScale>
             )}
@@ -371,17 +373,20 @@ export default function ProgressScreen() {
                   <Text style={styles.cardSub}>Your heaviest set each week</Text>
                 </View>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipBleed} contentContainerStyle={styles.chips}>
-                  {candidates.map((name) => {
+                  {candidates.map((name, i) => {
                     const on = name === overloadEx;
+                    const needsPro = locked && i > 0;
                     return (
                       <PressableScale
                         key={name}
-                        onPress={() => setOverloadEx(name)}
+                        onPress={() => (needsPro ? router.push("/paywall") : setOverloadEx(name))}
                         haptic="select"
                         style={[styles.chip, on && { backgroundColor: colors.text }]}
                         accessibilityRole="radio"
                         accessibilityState={{ selected: on }}
+                        accessibilityLabel={needsPro ? `${name}, needs Pro` : name}
                       >
+                        {needsPro && <Lock size={12} color={colors.textTertiary} strokeWidth={2.8} />}
                         <Text style={[styles.chipText, on && { color: colors.background }]} numberOfLines={1}>{name}</Text>
                       </PressableScale>
                     );
@@ -667,7 +672,7 @@ const createStyles = (colors: ColorScheme) =>
     calText: { fontSize: 13, fontWeight: "600", color: colors.text, fontVariant: ["tabular-nums"] },
     chipBleed: { marginHorizontal: -20, flexGrow: 0 },
     chips: { gap: 6, paddingHorizontal: 20 },
-    chip: { height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.fill, justifyContent: "center" },
+    chip: { flexDirection: "row", alignItems: "center", gap: 5, height: 36, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.fill, justifyContent: "center" },
     chipText: { fontSize: 13, fontWeight: "700", color: colors.text },
     ovHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: 8 },
     ovNow: { fontSize: 34, fontWeight: "800", letterSpacing: -1.3, color: colors.text, fontVariant: ["tabular-nums"] },

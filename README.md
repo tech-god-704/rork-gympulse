@@ -98,9 +98,19 @@ Three things that bite if you forget them:
 Numbers that change (timers, weights, set counts) should carry the `numeric`
 token for tabular figures so digits don't jitter.
 
+## Pro and payments
+
+`utils/pro.ts` decides what's free; `providers/PurchasesProvider.tsx` is the only
+code that talks to RevenueCat. The store is the authority on who has Pro, and the
+saved copy only covers launches without a connection. Where nothing can be bought
+(Android today), nothing is locked. Setup and testing: `docs/payments.md`.
+
+`metro.config.js` leaves Rork's wrapper out of release builds because it adds
+usage tracking, which `app/privacy.tsx` says the app doesn't have.
+
 ## Tests
 
-`bun run test` runs five suites, all plain scripts rather than a framework. The main ones:
+`bun run test` runs six suites, all plain scripts rather than a framework. The main ones:
 
 - `utils/workoutStats.test.ts` — the invariants above, plus unit conversion,
   streak derivation and rebuilding derived data after a deletion.

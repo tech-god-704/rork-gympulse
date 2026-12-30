@@ -21,7 +21,6 @@ import {
   XPGainEvent,
   PremiumStatus,
   DEFAULT_PREMIUM,
-  SubscriptionPlan,
   PerformanceMap,
   PRMap,
   WeightUnit,
@@ -619,14 +618,11 @@ function useGymState() {
     void AsyncStorage.setItem(STORAGE_KEYS.PREMIUM, JSON.stringify(p)).catch(() => {});
   }, []);
 
-  const subscribeToPlan = useCallback((plan: SubscriptionPlan) => {
-    const updated: PremiumStatus = {
-      ...premiumRef.current,
-      isPremium: true,
-      plan,
-      subscribedAt: new Date().toISOString(),
-    };
-    savePremium(updated);
+  /** Records what the store says about Pro. Only PurchasesProvider should call this. */
+  const syncEntitlement = useCallback((next: Pick<PremiumStatus, "isPremium" | "plan" | "subscribedAt" | "renews" | "expiresAt">) => {
+    const current = premiumRef.current;
+    const changed = (Object.keys(next) as (keyof typeof next)[]).some((k) => current[k] !== next[k]);
+    if (changed) savePremium({ ...current, ...next });
   }, [savePremium]);
 
   const dismissPaywall = useCallback(() => {
@@ -1336,8 +1332,9 @@ function useGymState() {
     settingsRef.current = DEFAULT_SETTINGS;
     setGamification(DEFAULT_GAMIFICATION);
     gamificationRef.current = DEFAULT_GAMIFICATION;
-    setPremium(DEFAULT_PREMIUM);
-    premiumRef.current = DEFAULT_PREMIUM;
+    // Erasing workouts must not take away something people paid for.
+    const { isPremium, plan, subscribedAt, renews, expiresAt } = premiumRef.current;
+    savePremium({ ...DEFAULT_PREMIUM, isPremium, plan, subscribedAt, renews, expiresAt });
     await disableAllNotifications().catch(() => {});
     queryClient.clear();
   }, [queryClient]);
@@ -1461,7 +1458,7 @@ function useGymState() {
     updateSettings,
     gamification,
     premium,
-    subscribeToPlan,
+    syncEntitlement,
     dismissPaywall,
     shouldShowPaywall,
   };

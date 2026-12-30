@@ -13,9 +13,11 @@ interface Props {
   /** Height of the player; width fills the parent. Clips are 9:16. */
   height: number;
   borderRadius?: number;
+  /** Show the still image without playing the clip. */
+  posterOnly?: boolean;
 }
 
-export default function ExerciseDemoVideo({ slug, height, borderRadius = 12 }: Props) {
+export default function ExerciseDemoVideo({ slug, height, borderRadius = 12, posterOnly = false }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
   const media = useExerciseVideo(slug);
@@ -24,7 +26,7 @@ export default function ExerciseDemoVideo({ slug, height, borderRadius = 12 }: P
 
   const frame = [styles.frame, { height, borderRadius }];
 
-  if (!media?.videoUrl || failed) {
+  if (!media?.videoUrl || failed || posterOnly) {
     return (
       <View style={[frame, styles.placeholder]}>
         {media?.thumbnailUrl ? (

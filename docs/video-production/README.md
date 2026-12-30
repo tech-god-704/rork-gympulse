@@ -15,7 +15,9 @@ project (`https://gympulse.cloudpod.pro`, collection `exercises`).
    Save the prompt in `generation_prompt` and the job id in `fal_request_id`.
    The same script also extracts a 720px JPG at 0.5 s into the `thumbnail` field (bundled ffmpeg on the VPS).
 4. Set `status` to `review`, check the clip loops cleanly, then set it to `ready`.
-   The app plays the `video` file if present, otherwise `video_url`, regardless of status.
+   The app plays the `video` file if present, otherwise `video_url`.
+   Setting `status` to `planned` pulls a clip from the app without deleting it; the
+   written coaching stays. Use it for anything that shows bad form.
 
 Providers used: ModelsLab `seedance-2-5-text-to-video` (#3–5) and Runware — `bytedance:seedance@2.0-mini` for simpler moves, `bytedance:seedance@2.0` for barbell lifts (#6–14). All 720×1280, 8 s, audio off. Prompts: `jobs/batch1-modelslab.json`; Runware task ids: `jobs/runware-tasks.txt` (retrieve with getTaskDetails). Always pass your own `taskUUID` to Runware — the MCP call times out at 60 s but the job keeps running.
 

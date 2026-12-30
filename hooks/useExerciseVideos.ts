@@ -27,6 +27,7 @@ interface PBExerciseRecord {
   breathing: string;
   aliases?: unknown;
   sort_order?: number;
+  status?: string;
   video: string;
   thumbnail: string;
   video_url?: string;
@@ -59,11 +60,13 @@ const REQUEST_TIMEOUT_MS = 12000;
 function toLibrary(items: PBExerciseRecord[]): RemoteLibrary {
   const videos: Record<string, ExerciseVideo> = {};
   for (const r of items) {
+    // "planned" pulls a clip that shows bad form until it's re-shot; the written coaching stays.
+    const pulled = r.status === "planned";
     // An uploaded file wins; the *_url fields cover clips still hosted on the generator's CDN.
     videos[r.slug] = {
       slug: r.slug,
-      videoUrl: fileUrl(r, r.video) ?? (r.video_url || null),
-      thumbnailUrl: fileUrl(r, r.thumbnail) ?? (r.thumbnail_url || null),
+      videoUrl: pulled ? null : (fileUrl(r, r.video) ?? (r.video_url || null)),
+      thumbnailUrl: pulled ? null : (fileUrl(r, r.thumbnail) ?? (r.thumbnail_url || null)),
     };
   }
   return { records: items, videos };
@@ -161,6 +164,8 @@ export function useExerciseLibrary() {
 
     return {
       exercises,
+      /** How many demos can actually be played right now; 0 before the first successful load. */
+      demoCount: exercises.filter((ex) => data?.videos[ex.slug]?.videoUrl).length,
       videos: data?.videos ?? {},
       getBySlug: (slug: string | undefined) => (slug ? merged.get(slug) : undefined),
       /** Finds the demo for an exercise name used in a routine (e.g. "Bench Press"). */

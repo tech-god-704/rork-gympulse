@@ -3,7 +3,7 @@ import { View, StyleSheet, ScrollView } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
-import { X, Repeat, Wind, Target, Dumbbell } from "lucide-react-native";
+import { X, Repeat, Wind, Target, Dumbbell, Lock } from "lucide-react-native";
 import { Text } from "@/components/ui/Text";
 import PressableScale from "@/components/ui/PressableScale";
 import FadeIn from "@/components/ui/FadeIn";
@@ -13,6 +13,10 @@ import { useExerciseLibrary } from "@/hooks/useExerciseVideos";
 import { MUSCLE_GROUP_LABELS } from "@/types";
 import { card, muscleColor } from "@/constants/theme";
 import ExerciseDemoVideo from "@/components/ExerciseDemoVideo";
+import { useGym } from "@/providers/GymProvider";
+import { usePurchases } from "@/providers/PurchasesProvider";
+import { Brand } from "@/constants/brand";
+import { canWatchDemo } from "@/utils/pro";
 
 const VIDEO_HEIGHT = 470;
 const OVERLAP = 34;
@@ -23,8 +27,15 @@ export default function ExerciseGuideScreen() {
   const insets = useSafeAreaInsets();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { getBySlug } = useExerciseLibrary();
+  const { getBySlug, findByName, videos } = useExerciseLibrary();
+  const { routines, currentSession } = useGym();
+  const { locked } = usePurchases();
   const exercise = getBySlug(slug);
+
+  const ownSlugs = useMemo(() => {
+    const names = [...routines.flatMap((r) => r.exercises), ...(currentSession?.exercises ?? [])].map((e) => e.exerciseName);
+    return new Set(names.flatMap((n) => findByName(n)?.slug ?? []));
+  }, [routines, currentSession, findByName]);
 
   if (!exercise) {
     return (
@@ -38,6 +49,8 @@ export default function ExerciseGuideScreen() {
   }
 
   const accent = muscleColor(exercise.muscleGroup, colors);
+  const hasVideo = !!videos[exercise.slug]?.videoUrl;
+  const demoLocked = hasVideo && !canWatchDemo(exercise.slug, ownSlugs, locked);
   const steps: { title: string; items: string[]; tone: "neutral" | "primary" | "error" }[] = [
     { title: "Setup", items: exercise.setup, tone: "neutral" },
     { title: "How to do it", items: exercise.cues, tone: "primary" },
@@ -48,12 +61,24 @@ export default function ExerciseGuideScreen() {
     <View style={styles.container}>
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 40 }} showsVerticalScrollIndicator={false}>
         <View style={styles.videoWrap}>
-          <ExerciseDemoVideo slug={exercise.slug} height={VIDEO_HEIGHT} borderRadius={0} />
+          <ExerciseDemoVideo slug={exercise.slug} height={VIDEO_HEIGHT} borderRadius={0} posterOnly={demoLocked} />
           <LinearGradient colors={["rgba(0,0,0,0.45)", "transparent"]} style={styles.topShade} pointerEvents="none" />
-          <View style={[styles.loopChip, { top: insets.top + 20 }]}>
-            <Repeat size={12} color="#fff" strokeWidth={2.6} />
-            <Text style={styles.loopText}>Loop · 0:08</Text>
-          </View>
+          {hasVideo && !demoLocked && (
+            <View style={[styles.loopChip, { top: insets.top + 20 }]}>
+              <Repeat size={12} color="#fff" strokeWidth={2.6} />
+              <Text style={styles.loopText}>Loop · 0:08</Text>
+            </View>
+          )}
+          {demoLocked && (
+            <View style={styles.lockPanel}>
+              <Text style={styles.lockTitle}>Watch the full demo with Pro</Text>
+              <Text style={styles.lockBody}>Demos for moves in your own routines are always free.</Text>
+              <PressableScale onPress={() => router.push("/paywall")} haptic="light" style={styles.lockBtn} accessibilityRole="button" testID="unlock-demo">
+                <Lock size={15} color={Brand.ink} strokeWidth={2.8} />
+                <Text style={styles.lockBtnText}>Unlock with Pro</Text>
+              </PressableScale>
+            </View>
+          )}
         </View>
 
         <View style={styles.sheet}>
@@ -151,6 +176,23 @@ const createStyles = (colors: ColorScheme) =>
     flex: { flex: 1, minWidth: 0 },
     center: { alignItems: "center", justifyContent: "center", gap: 16 },
     videoWrap: { height: VIDEO_HEIGHT, backgroundColor: colors.thumb },
+    lockPanel: {
+      position: "absolute",
+      left: 0,
+      right: 0,
+      bottom: 0,
+      top: 0,
+      paddingHorizontal: 32,
+      paddingBottom: OVERLAP + 10,
+      gap: 8,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "rgba(7,8,11,0.68)",
+    },
+    lockTitle: { fontSize: 22, fontWeight: "800", letterSpacing: -0.6, color: "#fff", textAlign: "center" },
+    lockBody: { fontSize: 14, fontWeight: "500", lineHeight: 20, color: "rgba(255,255,255,0.8)", textAlign: "center" },
+    lockBtn: { flexDirection: "row", alignItems: "center", gap: 8, height: 50, paddingHorizontal: 22, borderRadius: 17, backgroundColor: Brand.volt, marginTop: 8 },
+    lockBtnText: { fontSize: 15, fontWeight: "800", color: Brand.ink },
     topShade: { position: "absolute", top: 0, left: 0, right: 0, height: 130 },
     close: {
       position: "absolute",
