@@ -8,6 +8,7 @@ import { type ColorScheme } from "@/constants/colors";
 import { Motion, card, dominantMuscleColor, gradient, numeric, tint } from "@/constants/theme";
 import { useTheme } from "@/providers/ThemeProvider";
 import { useGym } from "@/providers/GymProvider";
+import { usePurchases } from "@/providers/PurchasesProvider";
 import { getTodayWeekDay, getToday, getGreeting, estimateRoutineDuration, formatClock } from "@/utils/helpers";
 import { WeekDay, Routine, WorkoutHistory, MuscleGroup, DEFAULT_TRAINING_DAYS, ALL_WEEKDAYS, WEEKDAY_LABELS } from "@/types";
 import ExerciseCard, { type SetField } from "@/components/ExerciseCard";
@@ -98,6 +99,7 @@ export default function TodayScreen() {
     gamification,
     shouldShowPaywall,
   } = useGym();
+  const { locked } = usePurchases();
 
   const styles = useMemo(() => createStyles(colors), [colors]);
   const { exercises: libraryExercises, findByName } = useExerciseLibrary();
@@ -270,10 +272,10 @@ export default function TodayScreen() {
   const handleDismissConfetti = useCallback(() => {
     setShowConfetti(false);
     completeWorkout();
-    if (shouldShowPaywall()) {
+    if (locked && shouldShowPaywall()) {
       setTimeout(() => router.push("/paywall"), 600);
     }
-  }, [completeWorkout, shouldShowPaywall, router]);
+  }, [completeWorkout, shouldShowPaywall, locked, router]);
 
   const beginWorkout = useCallback(
     (routine: Routine) => {

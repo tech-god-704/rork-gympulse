@@ -12,8 +12,12 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
 import { Brand } from "@/constants/brand";
 import { formatReps } from "@/utils/exerciseKinds";
-import { card, dominantMuscleColor, glow, gradient, muscleColor, onColor } from "@/constants/theme";
+import { card, dominantMuscleColor, glow, gradient, muscleColor, onColor, tint } from "@/constants/theme";
 import { useGym } from "@/providers/GymProvider";
+import { usePurchases } from "@/providers/PurchasesProvider";
+import { useDialog } from "@/components/ui/Dialog";
+import ProTag from "@/components/ui/ProTag";
+import { canAddRoutines, FREE_ROUTINE_LIMIT, isSplitLocked } from "@/utils/pro";
 import { MuscleGroup, MUSCLE_GROUP_LABELS, Routine, WeekDay, WEEKDAY_SHORT } from "@/types";
 import { estimateRoutineDuration } from "@/utils/helpers";
 import { planSchedule } from "@/utils/routinePlanning";
@@ -45,6 +49,8 @@ export default function RoutinesScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ open?: string }>();
   const { routines, addRoutine, addRoutinesFromTemplates, reorderRoutine, currentSession } = useGym();
+  const { locked } = usePurchases();
+  const dialog = useDialog();
   const startRoutine = useStartWorkout();
   const [showCreate, setShowCreate] = useState(false);
   const [newName, setNewName] = useState("");
@@ -59,6 +65,28 @@ export default function RoutinesScreen() {
     if (params.open) router.setParams({ open: undefined });
   }, [params.open, router]);
 
+  /** The route sheet can't open over this screen's own modals, so close them first. */
+  const openPaywall = useCallback(() => {
+    setShowTemplates(false);
+    setSelectedSplit(null);
+    setShowCreate(false);
+    setTimeout(() => router.push("/paywall"), Platform.OS === "ios" ? 450 : 50);
+  }, [router]);
+
+  const startCreate = useCallback(() => {
+    if (canAddRoutines(routines.length, 1, locked)) {
+      setShowCreate(true);
+      return;
+    }
+    dialog.confirm({
+      title: `You've used all ${FREE_ROUTINE_LIMIT} free routines`,
+      message: "Go Pro for as many as you like, or delete one you don't use. Your current routines stay either way.",
+      cancelLabel: "Not now",
+      confirmLabel: "See Pro",
+      onConfirm: openPaywall,
+    });
+  }, [routines.length, locked, dialog, openPaywall]);
+
   const handleCreate = useCallback(() => {
     if (newName.trim().length === 0) return;
     const routine = addRoutine(newName.trim());
@@ -69,13 +97,20 @@ export default function RoutinesScreen() {
     router.push(`/(tabs)/routines/${routine.id}`);
   }, [newName, addRoutine, router]);
 
+  const overLimit = !!selectedSplit && !canAddRoutines(routines.length, selectedSplit.routines.length, locked);
+  const splitNeedsPro = !!selectedSplit && (isSplitLocked(selectedSplit.id, locked) || overLimit);
+
   const handleConfirmSplit = useCallback(() => {
     if (!selectedSplit) return;
+    if (splitNeedsPro) {
+      openPaywall();
+      return;
+    }
     addRoutinesFromTemplates(selectedSplit.routines, { daysPerWeek: selectedSplit.daysPerWeek });
     haptic.success();
     setSelectedSplit(null);
     setShowTemplates(false);
-  }, [selectedSplit, addRoutinesFromTemplates]);
+  }, [selectedSplit, splitNeedsPro, openPaywall, addRoutinesFromTemplates]);
 
   const describe = useCallback((routine: Routine) => {
     const setCount = routine.exercises.reduce((sum, e) => sum + e.sets, 0);
@@ -128,7 +163,7 @@ export default function RoutinesScreen() {
               </Pressable>
             )}
             <PressableScale
-              onPress={() => setShowCreate(true)}
+              onPress={startCreate}
               haptic="light"
               style={styles.addBtn}
               accessibilityRole="button"
@@ -168,7 +203,7 @@ export default function RoutinesScreen() {
             </View>
             <Text style={styles.emptyTitle}>No routines yet</Text>
             <Text style={styles.emptyBody}>Add a whole split in one tap, or build a routine exercise by exercise.</Text>
-            <PressableScale onPress={() => setShowCreate(true)} style={styles.emptyBtn} accessibilityRole="button">
+            <PressableScale onPress={startCreate} style={styles.emptyBtn} accessibilityRole="button">
               <Plus size={16} color={colors.primaryText} strokeWidth={2.6} />
               <Text style={styles.emptyBtnText}>Create routine</Text>
             </PressableScale>
@@ -387,7 +422,7 @@ export default function RoutinesScreen() {
                       {split.routines.map((r) => r.name).join(" · ")}
                     </Text>
                   </View>
-                  <ChevronRight size={18} color={colors.textTertiary} strokeWidth={2.4} />
+                  {isSplitLocked(split.id, locked) ? <ProTag /> : <ChevronRight size={18} color={colors.textTertiary} strokeWidth={2.4} />}
                 </PressableScale>
               ))}
 
@@ -409,7 +444,7 @@ export default function RoutinesScreen() {
                       <Text style={styles.classicName}>{split.name}</Text>
                       <Text style={styles.featuredDesc}>{stripDays(split.shortDescription)}</Text>
                     </View>
-                    <ChevronRight size={18} color={colors.textTertiary} strokeWidth={2.4} />
+                    {isSplitLocked(split.id, locked) ? <ProTag /> : <ChevronRight size={18} color={colors.textTertiary} strokeWidth={2.4} />}
                   </Pressable>
                 ))}
               </View>
@@ -458,7 +493,7 @@ export default function RoutinesScreen() {
               </ScrollView>
 
               <LinearGradient
-                colors={[colors.scheme === "dark" ? "rgba(7,8,11,0)" : "rgba(243,244,247,0)", colors.background, colors.background]}
+                colors={[tint(colors.background, 0), colors.background, colors.background]}
                 locations={[0, 0.3, 1]}
                 style={[styles.confirmBar, { paddingBottom: Math.max(insets.bottom, 16) + 4 }]}
                 pointerEvents="box-none"
@@ -466,10 +501,17 @@ export default function RoutinesScreen() {
                 <PressableScale onPress={handleConfirmSplit} style={[styles.confirmWrap, glow(Brand.ink, colors, 0.24)]} accessibilityRole="button" testID="add-split">
                   <LinearGradient colors={gradient("cta", colors)} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.confirmBtn}>
                     <Text style={styles.confirmText}>
-                      Add {selectedSplit.routines.length === 1 ? "this routine" : `all ${selectedSplit.routines.length} routines`}
+                      {splitNeedsPro
+                        ? "Unlock with Pro"
+                        : `Add ${selectedSplit.routines.length === 1 ? "this routine" : `all ${selectedSplit.routines.length} routines`}`}
                     </Text>
                   </LinearGradient>
                 </PressableScale>
+                {overLimit && !isSplitLocked(selectedSplit.id, locked) && (
+                  <Text style={styles.limitNote}>
+                    The free plan holds {FREE_ROUTINE_LIMIT} routines and you have {routines.length}. Delete some to add this one for free.
+                  </Text>
+                )}
               </LinearGradient>
             </View>
           )}
@@ -591,5 +633,6 @@ const createStyles = (colors: ColorScheme) =>
     confirmBar: { position: "absolute", left: 0, right: 0, bottom: 0, paddingTop: 30, paddingHorizontal: 20 },
     confirmWrap: { borderRadius: 20 },
     confirmBtn: { height: 58, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+    limitNote: { fontSize: 13, fontWeight: "600", lineHeight: 18, textAlign: "center", color: colors.textSecondary, marginTop: 10 },
     confirmText: { fontSize: 17, fontWeight: "800", color: colors.onPrimary },
   });

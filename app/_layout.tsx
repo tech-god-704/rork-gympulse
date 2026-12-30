@@ -9,6 +9,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
 import { GymProvider, useGym } from "@/providers/GymProvider";
 import { ThemeProvider, useTheme } from "@/providers/ThemeProvider";
+import { PurchasesProvider, usePurchases } from "@/providers/PurchasesProvider";
 import { useOtaUpdates } from "@/hooks/useOtaUpdates";
 import { DialogProvider } from "@/components/ui/Dialog";
 import { APP_FONTS, setFontsReady } from "@/constants/typography";
@@ -48,7 +49,8 @@ const errorStyles = StyleSheet.create({
 });
 
 function RootLayoutNav() {
-  const { profile, isLoading, premium } = useGym();
+  const { profile, isLoading } = useGym();
+  const { locked } = usePurchases();
   const { colors } = useTheme();
   const router = useRouter();
   const segments = useSegments();
@@ -64,8 +66,8 @@ function RootLayoutNav() {
     if (needsOnboarding && !onOnboarding) {
       router.replace("/onboarding");
     } else if (!needsOnboarding && onOnboarding) {
-      // After onboarding completes, show paywall if not premium
-      if (!premium.isPremium && !hasShownPostOnboardingPaywall.current) {
+      // After onboarding completes, offer Pro to anyone who can buy it and hasn't.
+      if (locked && !hasShownPostOnboardingPaywall.current) {
         hasShownPostOnboardingPaywall.current = true;
         router.replace("/(tabs)/(home)");
         // Small delay to let the home screen mount first
@@ -74,7 +76,7 @@ function RootLayoutNav() {
         router.replace("/(tabs)/(home)");
       }
     }
-  }, [isLoading, profile, segments, router, premium]);
+  }, [isLoading, profile, segments, router, locked]);
 
   useEffect(() => {
     if (!isLoading) {
@@ -87,6 +89,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="onboarding" options={{ headerShown: false, gestureEnabled: false }} />
       <Stack.Screen name="paywall" options={{ headerShown: false, presentation: "modal", gestureEnabled: true }} />
+      <Stack.Screen name="privacy" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="exercise/index" options={{ headerShown: false, presentation: "modal" }} />
       <Stack.Screen name="exercise/[slug]" options={{ headerShown: false, presentation: "modal" }} />
     </Stack>
@@ -108,12 +111,14 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <GestureHandlerRootView style={{ flex: 1 }}>
         <GymProvider>
-          <ThemeProvider>
-            <DialogProvider>
-              <ThemedStatusBar />
-              <RootLayoutNav />
-            </DialogProvider>
-          </ThemeProvider>
+          <PurchasesProvider>
+            <ThemeProvider>
+              <DialogProvider>
+                <ThemedStatusBar />
+                <RootLayoutNav />
+              </DialogProvider>
+            </ThemeProvider>
+          </PurchasesProvider>
         </GymProvider>
       </GestureHandlerRootView>
     </QueryClientProvider>

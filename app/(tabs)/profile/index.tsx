@@ -21,6 +21,8 @@ import {
   Clock,
   Trash2,
   type LucideIcon,
+  RotateCcw,
+  ShieldCheck,
 } from "lucide-react-native";
 import { useRouter } from "expo-router";
 import { Text, TextInput } from "@/components/ui/Text";
@@ -34,8 +36,10 @@ import { useTheme } from "@/providers/ThemeProvider";
 import { type ColorScheme } from "@/constants/colors";
 import { Brand } from "@/constants/brand";
 import { card, glow } from "@/constants/theme";
+import Constants from "expo-constants";
 import { useGym } from "@/providers/GymProvider";
-import { FitnessGoal, ExperienceLevel, GOAL_LABELS, LEVEL_LABELS, WeightUnit, AppTheme, WeekStart } from "@/types";
+import { usePurchases } from "@/providers/PurchasesProvider";
+import { FitnessGoal, ExperienceLevel, GOAL_LABELS, LEVEL_LABELS, WeightUnit, AppTheme, WeekStart, type PremiumStatus, type SubscriptionPlan } from "@/types";
 import { formatVolume } from "@/utils/units";
 import { formatDuration } from "@/utils/helpers";
 import { haptic } from "@/utils/haptics";
@@ -55,6 +59,15 @@ const restLabel = (s: number) => (s < 120 ? `${s} sec` : `${s / 60} min`);
 const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "AM" : "PM"}`;
 
 type PickerKey = "goal" | "level" | "rest" | "reminder";
+
+const PLAN_NAMES: Record<SubscriptionPlan, string> = { yearly: "Annual", monthly: "Monthly", lifetime: "Lifetime" };
+
+function membershipHint(premium: PremiumStatus): string {
+  if (premium.plan === "lifetime") return "Yours forever";
+  if (!premium.expiresAt) return "Manage or cancel";
+  const date = new Date(premium.expiresAt).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+  return premium.renews ? `Renews ${date} · Manage or cancel` : `Cancelled · Pro until ${date}`;
+}
 
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
@@ -77,6 +90,8 @@ export default function ProfileScreen() {
     clearAllData,
     currentSession,
   } = useGym();
+  const { isPro, locked, restore, manage } = usePurchases();
+  const [restoring, setRestoring] = useState(false);
 
   const [refreshing, setRefreshing] = useState(false);
   const [editingName, setEditingName] = useState(false);
@@ -93,6 +108,15 @@ export default function ProfileScreen() {
     if (profile && nameValue.trim()) saveProfile({ ...profile, name: nameValue.trim() });
     setEditingName(false);
   }, [profile, nameValue, saveProfile]);
+
+  const handleRestore = useCallback(async () => {
+    setRestoring(true);
+    const result = await restore();
+    setRestoring(false);
+    if (result.status === "done") dialog.alert("Pro restored", "Everything is unlocked on this device.");
+    else if (result.status === "nothing") dialog.alert("Nothing to restore", "We couldn't find a Pro purchase on this store account.");
+    else if (result.status === "error") dialog.alert("Couldn't restore", result.message);
+  }, [restore, dialog]);
 
   const handleExport = useCallback(async () => {
     try {
@@ -241,7 +265,7 @@ export default function ProfileScreen() {
               ))}
             </View>
 
-            {!premium.isPremium && (
+            {locked && (
               <PressableScale onPress={() => router.push("/paywall")} haptic="light" style={styles.upgrade} accessibilityRole="button">
                 <Crown size={17} color={Brand.ink} />
                 <Text style={styles.upgradeText}>Upgrade to Pro</Text>
@@ -375,6 +399,37 @@ export default function ProfileScreen() {
           />
         </View>
 
+        {/* ── Membership ── */}
+        <Text style={styles.sectionLabel}>Membership</Text>
+        <View style={[styles.card, styles.list]}>
+          {isPro && (
+            <Pressable
+              style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+              onPress={() => void manage()}
+              disabled={premium.plan === "lifetime"}
+              accessibilityRole="button"
+              testID="manage-pro"
+            >
+              <RowIcon Icon={Crown} {...row} />
+              <View style={styles.flex}>
+                <Text style={styles.rowLabel}>Pro{premium.plan ? ` · ${PLAN_NAMES[premium.plan]}` : ""}</Text>
+                <Text style={styles.rowHint}>{membershipHint(premium)}</Text>
+              </View>
+              {premium.plan !== "lifetime" && <ChevronRight size={16} color={colors.textTertiary} strokeWidth={2.4} />}
+            </Pressable>
+          )}
+          <Pressable
+            style={({ pressed }) => [styles.row, isPro && styles.rowBorder, pressed && styles.pressed]}
+            onPress={() => void handleRestore()}
+            disabled={restoring}
+            accessibilityRole="button"
+            testID="restore-purchases"
+          >
+            <RowIcon Icon={RotateCcw} {...row} />
+            <Text style={[styles.rowLabel, styles.flex]}>{restoring ? "Restoring…" : "Restore purchases"}</Text>
+          </Pressable>
+        </View>
+
         {/* ── Data ── */}
         <Text style={styles.sectionLabel}>Your data</Text>
         <View style={[styles.card, styles.list]}>
@@ -394,11 +449,16 @@ export default function ProfileScreen() {
             </View>
             <Text style={[styles.rowLabel, { color: colors.error, fontWeight: "700" }]}>Erase all data</Text>
           </Pressable>
+          <Pressable style={({ pressed }) => [styles.row, styles.rowBorder, pressed && styles.pressed]} onPress={() => router.push("/privacy")} accessibilityRole="link">
+            <RowIcon Icon={ShieldCheck} {...row} />
+            <Text style={[styles.rowLabel, styles.flex]}>Privacy</Text>
+            <ChevronRight size={16} color={colors.textTertiary} strokeWidth={2.4} />
+          </Pressable>
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>{Brand.name} · {Brand.tagline}</Text>
-          <Text style={styles.footerSub}>v1.0 · Quntm Technology Group LLC</Text>
+          <Text style={styles.footerSub}>v{Constants.expoConfig?.version ?? "1.1.0"} · Quntm Technology Group LLC</Text>
         </View>
       </ScrollView>
 

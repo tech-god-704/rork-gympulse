@@ -321,6 +321,10 @@ export interface PremiumStatus {
   isPremium: boolean;
   plan: SubscriptionPlan | null;
   subscribedAt: string | null;
+  /** False once a subscription is cancelled; it still works until `expiresAt`. */
+  renews: boolean;
+  /** Null for lifetime. */
+  expiresAt: string | null;
   paywallDismissCount: number;
   lastPaywallShown: string | null;
   workoutsSinceLastPaywall: number;
@@ -330,6 +334,8 @@ export const DEFAULT_PREMIUM: PremiumStatus = {
   isPremium: false,
   plan: null,
   subscribedAt: null,
+  renews: false,
+  expiresAt: null,
   paywallDismissCount: 0,
   lastPaywallShown: null,
   workoutsSinceLastPaywall: 0,

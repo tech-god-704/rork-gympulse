@@ -23,7 +23,7 @@ export default function ExerciseLibraryScreen() {
   const { width } = useWindowDimensions();
   const { colors } = useTheme();
   const styles = useMemo(() => createStyles(colors), [colors]);
-  const { exercises } = useExerciseLibrary();
+  const { exercises, demoCount } = useExerciseLibrary();
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<MuscleGroup | "all">("all");
 
@@ -76,7 +76,7 @@ export default function ExerciseLibraryScreen() {
       >
         <View>
           <Text style={styles.title}>Exercise library</Text>
-          <Text style={styles.subtitle}>{exercises.length} form demos · 8-second loops</Text>
+          <Text style={styles.subtitle}>{demoCount > 0 ? `${demoCount} form demos · 8-second loops` : `${exercises.length} form guides`}</Text>
         </View>
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.chips} keyboardShouldPersistTaps="handled">

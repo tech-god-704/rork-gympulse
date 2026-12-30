@@ -9,7 +9,7 @@ frame from it so the face and build never drift.
 
 | Presenter | Look | Clips so far |
 |---|---|---|
-| Sofia | Strong glutes and legs | hip thrust, Bulgarian split squat, cable glute kickback, Russian twist |
+| Sofia | Strong glutes and legs | Bulgarian split squat, cable glute kickback, Russian twist |
 | Maya | Lean, athletic | goblet squat, step-up, side plank, box jump, mountain climbers |
 | Priya | Toned, defined shoulders | glute bridge, dumbbell bench press, cable curl, dead bug |
 | Tama | Big, powerful | front squat, T-bar row |
@@ -92,4 +92,13 @@ looping → photorealism.
 - 1080p costs about $9 per 8-second clip on fal and 720p about $4. Phones show
   these at card size, so use 720p.
 - Image models can't draw a sumo stance; they return a conventional deadlift.
-- Watch every clip before calling it done. The December batch went live without that check.
+- Watch every clip before it replaces anything, and keep a copy of the old file:
+  replacing one deletes it. The re-shot hip thrust overwrote the original and then
+  turned out to be wrong (she stands up off the bench).
+
+## Pulled, waiting for a re-shoot
+
+- **Hip thrust**: shoulders must stay on the bench; only the hips move.
+- **Dumbbell fly**: must be lying flat on a bench. The clip shows it seated.
+- **Leg curl**: the clip shows a leg-press style machine. Needs a lying or seated
+  leg curl with the pad behind the ankles.
