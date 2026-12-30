@@ -22,12 +22,14 @@ check("other demos are Pro", !canWatchDemo("plank", new Set(["push_up"]), true) 
 
 // ── Entitlement ──
 const sub = { productIdentifier: "gympulse_pro_yearly", originalPurchaseDate: "2027-01-01T00:00:00Z", expirationDate: "2028-01-01T00:00:00Z", willRenew: true };
-check("active subscription is Pro", entitlementFrom({ pro: sub }).isPremium && entitlementFrom({ pro: sub }).plan === "yearly");
-check("no entitlement is not Pro", !entitlementFrom({}).isPremium && entitlementFrom({}).plan === null);
-check("another entitlement doesn't unlock Pro", !entitlementFrom({ other: sub }).isPremium);
-check("lifetime never expires", entitlementFrom({ pro: { ...sub, productIdentifier: "gympulse_pro_lifetime", expirationDate: null, willRenew: false } }).expiresAt === null);
-check("an unknown product still unlocks", entitlementFrom({ pro: { ...sub, productIdentifier: "promo_x" } }).isPremium);
+check("active subscription is Pro", entitlementFrom({ pro: sub }, "pro").isPremium && entitlementFrom({ pro: sub }, "pro").plan === "yearly");
+check("no entitlement is not Pro", !entitlementFrom({}, "pro").isPremium && entitlementFrom({}, "pro").plan === null);
+check("another entitlement doesn't unlock Pro", !entitlementFrom({ other: sub }, "pro").isPremium);
+check("lifetime never expires", entitlementFrom({ pro: { ...sub, productIdentifier: "gympulse_pro_lifetime", expirationDate: null, willRenew: false } }, "pro").expiresAt === null);
+check("an unknown product still unlocks", entitlementFrom({ pro: { ...sub, productIdentifier: "promo_x" } }, "pro").isPremium);
 check("plan names", planFromProduct("gympulse_pro_monthly") === "monthly" && planFromProduct("x_annual") === "yearly" && planFromProduct("x_lifetime") === "lifetime" && planFromProduct("x") === null);
+
+check("another app's Pro doesn't count", !entitlementFrom({ pro: sub }, "lockd_pro").isPremium && entitlementFrom({ lockd_pro: sub }, "lockd_pro").isPremium);
 
 // ── Pricing claims ──
 check("one free week is 7 days", trialDays({ price: 0, cycles: 1, periodUnit: "WEEK", periodNumberOfUnits: 1 }) === 7);
